@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:js_flutter/components/description.dart';
+import 'package:js_flutter/components/info_panel.dart';
 import 'package:js_flutter/components/input_title.dart';
 import 'package:js_flutter/components/warning.dart';
 import 'package:js_flutter/icons.dart';

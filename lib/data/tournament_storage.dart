@@ -11,6 +11,8 @@ abstract class TournamentStorage {
 
   Future<Tournament?> getTournament(int id);
 
+  Future<Tournament?> getTournamentByName(String title);
+
   Future<void> updateTournament(Tournament tournament);
 
   String get storagePath;

@@ -86,7 +86,7 @@ class _ChessTournamentAppState extends State<ChessTournamentApp> {
   }
 
   void _addTournament() {
-    showEditTournamentDialog(context, null, (tournament) {
+    showEditTournamentDialog(context, null, widget._storage, (tournament) {
       FileLogger.log('Adding tournament: ${tournament.title}');
       setState(() {
         list.currentState?.insert(tournament);

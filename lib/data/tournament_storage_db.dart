@@ -88,6 +88,20 @@ class TournamentDB extends TournamentStorage {
   }
 
   @override
+  Future<Tournament?> getTournamentByName(String title) async {
+    final db = await database;
+    List<Map<String, dynamic>> maps = await db.query(
+      _tableName,
+      where: 'title = ?',
+      whereArgs: [title],
+    );
+    if (maps.isNotEmpty) {
+      return parseTournament(maps[0]);
+    }
+    return null;
+  }
+
+  @override
   Future<void> updateTournament(Tournament tournament) async {
     FileLogger.log(
       'Updating tournament: ${tournament.title} (ID: ${tournament.id})',

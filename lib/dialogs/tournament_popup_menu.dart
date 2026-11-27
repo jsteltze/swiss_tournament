@@ -34,7 +34,7 @@ class TournamentPopupMenu extends StatelessWidget {
           title: 'Edit',
           icon: editIcon,
           onPressed: (_) =>
-              showEditTournamentDialog(context, tournament, onEdit!),
+              showEditTournamentDialog(context, tournament, storage, onEdit!),
         ),
       DialogAction(
         title: 'Settings',
