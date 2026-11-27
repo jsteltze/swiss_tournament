@@ -49,9 +49,10 @@ class _PlayersViewHeaderState extends State<PlayersViewHeader> {
         MyBadge(widget.tournament.players.length.toString(), variant: .primary),
       ],
       extensionWidgets: [
-        InfoPanel(
-          Text('Players are read-only because the tournament is finished.'),
-        ),
+        if (widget.tournament.isFinished())
+          InfoPanel(
+            Text('Players are read-only because the tournament is finished.'),
+          ),
         Row(
           mainAxisAlignment: .spaceBetween,
           children: [
