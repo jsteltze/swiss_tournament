@@ -101,6 +101,7 @@ void showImportConfirmationDialog(
       onPressed: selected.where((s) => s).isEmpty
           ? null
           : (_) async {
+              Navigator.of(context).pop(1);
               int count = 0;
               FileLogger.log('Importing $importType from $filename');
               List<Tournament> imported = [];
@@ -178,6 +179,7 @@ void showExportDialog(BuildContext context, List<Tournament> tournaments) {
       onPressed: selected.where((s) => s).isEmpty
           ? null
           : (_) async {
+              Navigator.of(context).pop(1);
               String filename = '${filenameController.text}.json';
               final selectedList = tournaments
                   .where((t) => selected[tournaments.indexOf(t)])

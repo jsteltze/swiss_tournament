@@ -117,6 +117,7 @@ class RankingView extends StatelessWidget {
       mainAction: DialogAction(
         title: 'Save',
         onPressed: (_) {
+          Navigator.of(context).pop(1);
           FileLogger.log(
             'Applying new tiebreak settings: TB1=$selectedTiebreak1, TB2=$selectedTiebreak2',
           );

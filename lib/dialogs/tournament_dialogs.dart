@@ -17,6 +17,7 @@ import '../data/tournament_storage.dart';
 void showEditTournamentDialog(
   BuildContext context,
   Tournament? tournament,
+  TournamentStorage? storage,
   Function(Tournament) onSave,
 ) {
   final TextEditingController titleController = TextEditingController(
@@ -87,8 +88,18 @@ void showEditTournamentDialog(
     ),
     mainAction: DialogAction(
       title: 'Save',
-      onPressed: (_) {
+      onPressed: (_) async {
         if (formKey.currentState!.validate()) {
+          if (storage?.getTournamentByName(titleController.text) != null) {
+            bool confirm = await confirmTournamentName(
+              context,
+              titleController.text,
+            );
+            if (!confirm) {
+              return;
+            }
+          }
+          Navigator.of(context).pop(1);
           final isAdding = tournament == null;
           tournament ??= Tournament();
           tournament!.title = titleController.text;
@@ -105,6 +116,31 @@ void showEditTournamentDialog(
   );
 }
 
+Future<bool> confirmTournamentName(BuildContext context, String name) async {
+  int result = await openDialog(
+    context,
+    title: 'Confirm Name',
+    child: (ctx, setDialogState, toggleMainAction) => Column(
+      crossAxisAlignment: .start,
+      children: [
+        InfoPanel(Text('A tournament named "$name" already exists.')),
+        SizedBox(height: 10),
+        Text(
+          'Technically it is no problem to have the same name twice. But it might be a good idea to add an index or a date to the name to be able to differentiate the tournaments.',
+        ),
+        SizedBox(height: 10),
+        Text('Are you sure you want to keep the name?'),
+      ],
+    ),
+    mainAction: DialogAction(
+      title: 'Confirm',
+      onPressed: (_) => Navigator.of(context).pop(1),
+    ),
+    closeButtonTitle: 'Back to editing',
+  );
+  return result == 1;
+}
+
 Future<bool> confirmDeleteTournament(
   BuildContext context,
   Tournament tournament, [
@@ -119,6 +155,7 @@ Future<bool> confirmDeleteTournament(
     mainAction: DialogAction(
       title: 'Delete',
       onPressed: (_) {
+        Navigator.of(context).pop(1);
         onDelete?.call();
         showSnackbar(context, 'Tournament "${tournament.title}" deleted');
       },
@@ -184,6 +221,7 @@ void showExportTournamentDialog(BuildContext context, Tournament tournament) {
     mainAction: DialogAction(
       title: 'Export',
       onPressed: (_) async {
+        Navigator.of(context).pop(1);
         String filename = filenameController.text;
         if (filename.isEmpty) return;
         if (!filename.toLowerCase().endsWith('.json')) {
@@ -289,6 +327,7 @@ void showDuplicateTournamentDialog(
           await storage.updateTournament(newTournament);
 
           if (context.mounted) {
+            Navigator.of(context).pop(1);
             onDuplicate();
             showSnackbar(context, 'Tournament "${newTournament.title}" added');
           }
@@ -387,6 +426,7 @@ void showAdvancedSettingsDialog(BuildContext context, Tournament tournament) {
       onPressed: tournament.rounds.isNotEmpty
           ? null
           : (_) {
+              Navigator.of(context).pop(1);
               tournament.settings.firstRoundPairing = currentPairing;
               tournament.settings.baku = currentBaku;
               tournament.settings.bye = currentBye;

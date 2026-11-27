@@ -617,6 +617,7 @@ class SingleEncounterView extends StatelessWidget {
             showErrorDialog(context, 'No result selected!');
             return;
           }
+          Navigator.of(context).pop(1);
           encounter.result = selectedResult!;
           tournament.update();
           updateParent();

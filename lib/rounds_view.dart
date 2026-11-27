@@ -204,7 +204,10 @@ class _RoundsViewState extends State<RoundsView> {
       closeButtonTitle: 'Close',
       mainAction: DialogAction(
         title: 'Go to ranking',
-        onPressed: (_) => {widget.onTournamentFinished?.call()},
+        onPressed: (_) {
+          Navigator.of(context).pop(1);
+          widget.onTournamentFinished?.call();
+        },
       ),
     );
   }
@@ -300,6 +303,7 @@ class _RoundsViewState extends State<RoundsView> {
         isDestructive: true,
         onPressed: roundIndex == widget.tournament.rounds.length - 1
             ? (_) {
+                Navigator.of(context).pop(1);
                 FileLogger.log(
                   'Deleting round ${roundIndex + 1} from tournament ${widget.tournament.id}',
                 );

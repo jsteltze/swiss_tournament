@@ -291,6 +291,7 @@ void confirmDeletePlayer(
       title: 'Delete',
       isDestructive: true,
       onPressed: (_) {
+        Navigator.of(context).pop(1);
         FileLogger.log(
           'Deleting player "${player.name}" from tournament ID: ${tournament.id}',
         );
@@ -318,6 +319,7 @@ void confirmDisablePlayer(
     mainAction: DialogAction(
       title: 'Disable',
       onPressed: (_) {
+        Navigator.of(context).pop(1);
         FileLogger.log(
           'Withdrawing player "${player.name}" (left at round ${tournament.rounds.length})',
         );
@@ -346,6 +348,7 @@ void confirmReenablePlayer(
     mainAction: DialogAction(
       title: 'Re-enable',
       onPressed: (_) {
+        Navigator.of(context).pop(1);
         FileLogger.log('Re-enabling player "${player.name}"');
         player.leftAt = null;
         onPlayersChanged?.call();
@@ -421,6 +424,7 @@ void showEditPlayerDialog(
       title: 'Save',
       onPressed: (_) {
         if (formKey.currentState!.validate()) {
+          Navigator.of(context).pop(1);
           final isAdding = player == null;
           player ??= Player(joinedAt: tournament.rounds.length);
           player!.name = nameController.text.trim();
@@ -532,6 +536,7 @@ void selectByePlayersDialog(
     mainAction: DialogAction(
       title: 'Continue',
       onPressed: (_) {
+        Navigator.of(context).pop(1);
         final List<int> playerIds = [];
         for (final (index, s) in selected.indexed) {
           if (s) playerIds.add(index);
