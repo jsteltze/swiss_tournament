@@ -274,6 +274,34 @@ void showPlayerDetailsDialog(
   );
 }
 
+Future<bool> confirmDuplicatePlayerName(
+  BuildContext context,
+  Player existing,
+) async {
+  int result = await openDialog(
+    context,
+    title: 'Confirm Name',
+    child: (ctx, setDialogState, toggleMainAction) => Column(
+      crossAxisAlignment: .start,
+      children: [
+        InfoPanel(
+          Text(
+            'A player named "${existing.name}" (rating: ${existing.rating}) already exists.',
+          ),
+        ),
+        SizedBox(height: 10),
+        Text('Are you sure you want to keep the name?'),
+      ],
+    ),
+    mainAction: DialogAction(
+      title: 'Confirm',
+      onPressed: (_) => Navigator.of(context).pop(1),
+    ),
+    closeButtonTitle: 'Back to editing',
+  );
+  return result == 1;
+}
+
 void confirmDeletePlayer(
   BuildContext context,
   Tournament tournament,
@@ -422,8 +450,18 @@ void showEditPlayerDialog(
     ),
     mainAction: DialogAction(
       title: 'Save',
-      onPressed: (_) {
+      onPressed: (_) async {
         if (formKey.currentState!.validate()) {
+          if (tournament.players.any((p) => p.name == nameController.text)) {
+            Player duplicate = tournament.players.firstWhere(
+              (p) => p.name == nameController.text,
+            );
+            bool confirm = await confirmDuplicatePlayerName(context, duplicate);
+            if (!confirm) {
+              return;
+            }
+          }
+
           Navigator.of(context).pop(1);
           final isAdding = player == null;
           player ??= Player(joinedAt: tournament.rounds.length);

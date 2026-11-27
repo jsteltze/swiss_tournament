@@ -92,7 +92,7 @@ void showEditTournamentDialog(
       onPressed: (_) async {
         if (formKey.currentState!.validate()) {
           if (storage?.getTournamentByName(titleController.text) != null) {
-            bool confirm = await confirmTournamentName(
+            bool confirm = await confirmDuplicateTournamentName(
               context,
               titleController.text,
             );
@@ -117,7 +117,10 @@ void showEditTournamentDialog(
   );
 }
 
-Future<bool> confirmTournamentName(BuildContext context, String name) async {
+Future<bool> confirmDuplicateTournamentName(
+  BuildContext context,
+  String name,
+) async {
   int result = await openDialog(
     context,
     title: 'Confirm Name',
