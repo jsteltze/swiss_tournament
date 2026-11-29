@@ -15,7 +15,9 @@ import 'package:js_flutter/utils/dialog_utils.dart';
 import 'package:js_flutter/utils/logger.dart';
 import 'package:js_flutter/utils/snackbar_utils.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:swiss_tournament/components/tournament_card.dart';
 import 'package:swiss_tournament/data/tournament.dart';
+import 'package:swiss_tournament/data/tournament_storage.dart';
 
 import '../data/encounter.dart';
 import '../data/player.dart';
@@ -673,6 +675,45 @@ Future<void> importPlayersFromFile(
   }
 }
 
+void importPlayersFromTournament(
+  BuildContext context,
+  Tournament init,
+  TournamentStorage storage,
+  void Function(List<Player>) onImportComplete,
+) async {
+  List<Tournament> all = await storage.loadTournaments();
+  openDialog(
+    context,
+    title: 'Import players from tournament',
+    titleIcon: importIcon,
+    child: (ctx, setDialogState, toggleMainAction) => Column(
+      mainAxisAlignment: .center,
+      mainAxisSize: .min,
+      crossAxisAlignment: .start,
+      children: <Widget>[
+        InputTitle("Select the tournament from which to import players:"),
+        ...all
+            .where((t) => t.id != init.id)
+            .map(
+              (t) => TournamentCard(
+                tournament: t,
+                onTap: (_) {
+                  Navigator.of(context).pop();
+                  showImportConfirmationDialog(
+                    context,
+                    t.title,
+                    t.players,
+                    init.players,
+                    onImportComplete,
+                  );
+                },
+              ),
+            ),
+      ],
+    ),
+  );
+}
+
 void showImportConfirmationDialog(
   BuildContext context,
   String filename,
@@ -702,46 +743,49 @@ void showImportConfirmationDialog(
         Column(
           crossAxisAlignment: .end,
           children: [
-            createPopupMenu([
-              DialogAction(
-                title: 'select all',
-                icon: Icons.check_box_outlined,
-                onPressed: (_) => setDialogState(() {
-                  selected = List.generate(players.length, (index) => true);
-                  toggleMainAction(
-                    true,
-                    'Import Selected (${players.length} / ${players.length})',
-                  );
-                }),
-              ),
-              DialogAction(
-                title: 'select all non-conflicting',
-                icon: Icons.indeterminate_check_box_outlined,
-                onPressed: (_) => setDialogState(() {
-                  selected = List.generate(
-                    players.length,
-                    (index) =>
-                        selected[index] ||
-                        !existing.any((e) => e.name == players[index].name),
-                  );
-                  toggleMainAction(
-                    selected.contains(true),
-                    'Import Selected (${selected.where((s) => s).length} / ${players.length})',
-                  );
-                }),
-              ),
-              DialogAction(
-                title: 'deselect all',
-                icon: Icons.check_box_outline_blank,
-                onPressed: (_) => setDialogState(() {
-                  selected = List.generate(players.length, (index) => false);
-                  toggleMainAction(
-                    false,
-                    'Import Selected (0 / ${players.length})',
-                  );
-                }),
-              ),
-            ]),
+            Padding(
+              padding: EdgeInsetsGeometry.only(right: 20),
+              child: createPopupMenu([
+                DialogAction(
+                  title: 'select all',
+                  icon: Icons.check_box_outlined,
+                  onPressed: (_) => setDialogState(() {
+                    selected = List.generate(players.length, (index) => true);
+                    toggleMainAction(
+                      true,
+                      'Import Selected (${players.length} / ${players.length})',
+                    );
+                  }),
+                ),
+                DialogAction(
+                  title: 'select all non-conflicting',
+                  icon: Icons.indeterminate_check_box_outlined,
+                  onPressed: (_) => setDialogState(() {
+                    selected = List.generate(
+                      players.length,
+                      (index) =>
+                          selected[index] ||
+                          !existing.any((e) => e.name == players[index].name),
+                    );
+                    toggleMainAction(
+                      selected.contains(true),
+                      'Import Selected (${selected.where((s) => s).length} / ${players.length})',
+                    );
+                  }),
+                ),
+                DialogAction(
+                  title: 'deselect all',
+                  icon: Icons.check_box_outline_blank,
+                  onPressed: (_) => setDialogState(() {
+                    selected = List.generate(players.length, (index) => false);
+                    toggleMainAction(
+                      false,
+                      'Import Selected (0 / ${players.length})',
+                    );
+                  }),
+                ),
+              ]),
+            ),
             ...players.map((p) {
               final index = players.indexOf(p);
               return CheckboxListTile(

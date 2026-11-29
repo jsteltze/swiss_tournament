@@ -181,6 +181,12 @@ class _TournamentDetailsPageState extends State<TournamentDetailsPage> {
                         ),
                         OutlinedButton.icon(
                           onPressed: () {
+                            importPlayersFromTournament(
+                              context,
+                              widget.tournament,
+                              widget.storage,
+                              _onImportPlayers,
+                            );
                             Navigator.pop(context);
                           },
                           icon: Icon(
