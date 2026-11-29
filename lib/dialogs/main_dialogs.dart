@@ -99,31 +99,29 @@ void showImportConfirmationDialog(
     ),
     mainAction: DialogAction(
       title: 'Import Selected (0 / ${tournaments.length})',
-      onPressed: selected.where((s) => s).isEmpty
-          ? null
-          : (_) async {
-              Navigator.of(context).pop(1);
-              int count = 0;
-              FileLogger.log('Importing $importType from $filename');
-              List<Tournament> imported = [];
-              for (int i = 0; i < tournaments.length; i++) {
-                if (selected[i]) {
-                  final t = tournaments[i];
-                  t.id = null; // Save as new
-                  if (importType == 'Players only') {
-                    t.rounds.clear();
-                  }
-                  FileLogger.log('Saving imported tournament: ${t.title}');
-                  await storage.updateTournament(t);
-                  count++;
-                  imported.add(t);
-                }
-              }
-              onImportComplete(imported);
-              if (context.mounted) {
-                showSnackbar(context, 'Imported $count tournament(s)');
-              }
-            },
+      onPressed: (_) async {
+        Navigator.of(context).pop(1);
+        int count = 0;
+        FileLogger.log('Importing $importType from $filename');
+        List<Tournament> imported = [];
+        for (int i = 0; i < tournaments.length; i++) {
+          if (selected[i]) {
+            final t = tournaments[i];
+            t.id = null; // Save as new
+            if (importType == 'Players only') {
+              t.rounds.clear();
+            }
+            FileLogger.log('Saving imported tournament: ${t.title}');
+            await storage.updateTournament(t);
+            count++;
+            imported.add(t);
+          }
+        }
+        onImportComplete(imported);
+        if (context.mounted) {
+          showSnackbar(context, 'Imported $count tournament(s)');
+        }
+      },
     ),
   );
 }
