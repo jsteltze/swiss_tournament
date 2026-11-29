@@ -174,10 +174,12 @@ void showPlayerDetailsDialog(
                             Icons.check,
                             color: Colors.green,
                             applyTextScaling: true,
+                            size: 14,
                           )
                         : Icon(
                             Icons.person_off,
                             applyTextScaling: true,
+                            size: 14,
                             color: Theme.of(context).colorScheme.secondary,
                           ),
                   ),
