@@ -91,7 +91,10 @@ void showEditTournamentDialog(
       title: 'Save',
       onPressed: (_) async {
         if (formKey.currentState!.validate()) {
-          if (storage?.getTournamentByName(titleController.text) != null) {
+          Tournament? existing = await storage?.getTournamentByName(
+            titleController.text,
+          );
+          if (existing != null) {
             bool confirm = await confirmDuplicateTournamentName(
               context,
               titleController.text,

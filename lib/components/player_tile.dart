@@ -16,13 +16,12 @@ class PlayerTile extends StatelessWidget {
     super.key,
     required this.player,
     required this.index,
-    bool? detailed,
-    bool? alignLeft,
+    this.detailed = false,
+    this.alignLeft = true,
     this.points,
     this.popup,
     this.onTap,
-  }) : detailed = detailed ?? false,
-       alignLeft = alignLeft ?? true;
+  });
 
   @override
   Widget build(BuildContext context) {

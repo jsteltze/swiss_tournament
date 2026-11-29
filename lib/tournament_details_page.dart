@@ -3,6 +3,7 @@ import 'package:js_flutter/components/modal_bottom_sheet.dart';
 import 'package:js_flutter/components/search_field.dart';
 import 'package:js_flutter/icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:swiss_tournament/data/player.dart';
 import 'package:swiss_tournament/dialogs/tournament_popup_menu.dart';
 import 'package:swiss_tournament/ranking_view.dart';
 
@@ -50,6 +51,14 @@ class _TournamentDetailsPageState extends State<TournamentDetailsPage> {
 
   void _addPlayer() {
     showEditPlayerDialog(context, widget.tournament, null, _onUpdatePlayers);
+  }
+
+  void _onImportPlayers(List<Player> players) {
+    for (final Player p in players) {
+      widget.tournament.addPlayer(p);
+    }
+    widget.tournament.sortPlayers();
+    _onUpdatePlayers();
   }
 
   void _onRoundUpdate() {
@@ -159,13 +168,25 @@ class _TournamentDetailsPageState extends State<TournamentDetailsPage> {
                       title: 'Import Players',
                       children: [
                         OutlinedButton.icon(
-                          onPressed: () => {},
-                          icon: Icon(Icons.file_open),
+                          onPressed: () {
+                            importPlayersFromFile(
+                              context,
+                              widget.tournament.players,
+                              _onImportPlayers,
+                            );
+                            Navigator.pop(context);
+                          },
+                          icon: Icon(Icons.file_open, applyTextScaling: true),
                           label: Text('from local file'),
                         ),
                         OutlinedButton.icon(
-                          onPressed: () => {},
-                          icon: Icon(Icons.emoji_events),
+                          onPressed: () {
+                            Navigator.pop(context);
+                          },
+                          icon: Icon(
+                            Icons.emoji_events,
+                            applyTextScaling: true,
+                          ),
                           label: Text('from other tournament'),
                         ),
                       ],

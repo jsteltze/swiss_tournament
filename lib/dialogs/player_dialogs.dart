@@ -1,9 +1,13 @@
+import 'dart:convert';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:js_flutter/components/badge.dart';
 import 'package:js_flutter/components/description.dart';
 import 'package:js_flutter/components/info_panel.dart';
 import 'package:js_flutter/components/info_table_row.dart';
 import 'package:js_flutter/components/input_field.dart';
 import 'package:js_flutter/components/input_title.dart';
+import 'package:js_flutter/components/popup_menu.dart';
 import 'package:js_flutter/components/search_field.dart';
 import 'package:js_flutter/components/warning.dart';
 import 'package:js_flutter/icons.dart';
@@ -582,6 +586,211 @@ void selectByePlayersDialog(
           if (s) playerIds.add(index);
         }
         onByesSelected.call(playerIds);
+      },
+    ),
+  );
+}
+
+Future<void> importPlayersFromFile(
+  BuildContext context,
+  List<Player> existing,
+  void Function(List<Player>) onImportComplete,
+) async {
+  try {
+    FileLogger.log('Picking file for import...');
+    PlatformFile? result = await FilePicker.pickFile(
+      type: FileType.custom,
+      allowedExtensions: ['json'],
+    );
+
+    if (result != null && result.path != null) {
+      FileLogger.log('Importing from file: ${result.path}');
+      final uint8List = await result.readAsBytes();
+      final content = String.fromCharCodes(uint8List);
+      final dynamic decoded = jsonDecode(content);
+
+      List<Tournament> parsedTournaments = [];
+
+      if (decoded is List) {
+        // List of tournaments
+        parsedTournaments = decoded
+            .map((json) => Tournament.fromJson(json))
+            .toList();
+      } else if (decoded is Map<String, dynamic>) {
+        // Single tournament
+        parsedTournaments = [Tournament.fromJson(decoded)];
+      }
+
+      List<Player> players = [];
+      List<int> tournamentIds = [];
+      for (int tIndex = 0; tIndex < parsedTournaments.length; tIndex++) {
+        for (final player in parsedTournaments[tIndex].players) {
+          int index = players.indexWhere((p) => p.name == player.name);
+          if (index == -1) {
+            // name not found
+            players.add(player);
+            tournamentIds.add(tIndex);
+          } else {
+            // name already exists
+            // -> take the player from the tournament which started more recent
+            Tournament oldT = parsedTournaments[tournamentIds[index]];
+            if (oldT.createdAt.compareTo(parsedTournaments[tIndex].createdAt) <
+                0) {
+              // switch because this tournament is more recent
+              players[index] = player;
+              tournamentIds[index] = tIndex;
+              FileLogger.log(
+                'Duplicate player ${player.name} -> switch (rating ${player.rating})',
+              );
+            } else {
+              FileLogger.log(
+                'Duplicate player ${players[index].name} -> keep (rating ${players[index].rating})',
+              );
+            }
+          }
+        }
+      }
+
+      FileLogger.log('Parsed ${players.length} players from import');
+
+      if (players.isNotEmpty && context.mounted) {
+        showImportConfirmationDialog(
+          context,
+          result.name,
+          players,
+          existing,
+          onImportComplete,
+        );
+      }
+    } else {
+      FileLogger.log('Import cancelled by user');
+    }
+  } catch (e) {
+    FileLogger.log('Error importing: $e');
+    if (context.mounted) {
+      showSnackbar(context, 'Error importing: $e');
+    }
+  }
+}
+
+void showImportConfirmationDialog(
+  BuildContext context,
+  String filename,
+  List<Player> players,
+  List<Player> existing,
+  void Function(List<Player>) onImportComplete,
+) {
+  List<bool> selected = List.generate(players.length, (index) => false);
+
+  openDialog(
+    context,
+    title: 'Select Players to Import',
+    titleIcon: importIcon,
+    mainActionEnabled: false,
+    child: (ctx, setDialogState, toggleMainAction) => Column(
+      mainAxisAlignment: .center,
+      mainAxisSize: .min,
+      crossAxisAlignment: .start,
+      children: <Widget>[
+        InfoPanel(
+          Text(
+            '$filename: contains ${players.length} players(s) that can be imported.',
+          ),
+        ),
+        const SizedBox(height: 10),
+        const InputTitle('Select players(s) to import:'),
+        Column(
+          crossAxisAlignment: .end,
+          children: [
+            createPopupMenu([
+              DialogAction(
+                title: 'select all',
+                icon: Icons.check_box_outlined,
+                onPressed: (_) => setDialogState(() {
+                  selected = List.generate(players.length, (index) => true);
+                  toggleMainAction(
+                    true,
+                    'Import Selected (${players.length} / ${players.length})',
+                  );
+                }),
+              ),
+              DialogAction(
+                title: 'select all non-conflicting',
+                icon: Icons.indeterminate_check_box_outlined,
+                onPressed: (_) => setDialogState(() {
+                  selected = List.generate(
+                    players.length,
+                    (index) =>
+                        selected[index] ||
+                        !existing.any((e) => e.name == players[index].name),
+                  );
+                  toggleMainAction(
+                    selected.contains(true),
+                    'Import Selected (${selected.where((s) => s).length} / ${players.length})',
+                  );
+                }),
+              ),
+              DialogAction(
+                title: 'deselect all',
+                icon: Icons.check_box_outline_blank,
+                onPressed: (_) => setDialogState(() {
+                  selected = List.generate(players.length, (index) => false);
+                  toggleMainAction(
+                    false,
+                    'Import Selected (0 / ${players.length})',
+                  );
+                }),
+              ),
+            ]),
+            ...players.map((p) {
+              final index = players.indexOf(p);
+              return CheckboxListTile(
+                title: Wrap(
+                  spacing: 5,
+                  children: [
+                    Text(p.name),
+                    MyBadge(
+                      p.rating == 0 ? 'N/A' : p.rating.toString(),
+                      variant: .tertiary,
+                    ),
+                  ],
+                ),
+                subtitle: existing.any((e) => e.name == p.name)
+                    ? Warning('Name already exists.', small: true)
+                    : null,
+                value: selected[index],
+                onChanged: (val) {
+                  setDialogState(() {
+                    selected[index] = val!;
+                    toggleMainAction(
+                      selected.contains(true),
+                      'Import Selected (${selected.where((s) => s).length} / ${players.length})',
+                    );
+                  });
+                },
+              );
+            }),
+          ],
+        ),
+      ],
+    ),
+    mainAction: DialogAction(
+      title: 'Import Selected (0 / ${players.length})',
+      onPressed: (_) {
+        Navigator.of(context).pop(1);
+        FileLogger.log(
+          'Importing ${selected.where((s) => s).length} players from $filename',
+        );
+        List<Player> imported = [];
+        for (int i = 0; i < selected.length; i++) {
+          if (selected[i]) {
+            imported.add(players[i]);
+          }
+        }
+        onImportComplete(imported);
+        if (context.mounted) {
+          showSnackbar(context, 'Imported ${imported.length} players(s)');
+        }
       },
     ),
   );
