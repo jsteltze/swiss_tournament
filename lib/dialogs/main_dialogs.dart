@@ -29,7 +29,7 @@ void showImportConfirmationDialog(
   void Function(List<Tournament>) onImportComplete,
 ) {
   String importType = 'Full Tournament';
-  List<bool> selected = List.generate(tournaments.length, (index) => true);
+  List<bool> selected = List.generate(tournaments.length, (index) => false);
 
   openDialog(
     context,
@@ -79,26 +79,26 @@ void showImportConfirmationDialog(
                     '${t.players.length} players${importType == 'Full Tournament' ? ', ${t.numberOfRounds} rounds' : ''}',
                   ),
                   if (existing.any((e) => e.title == t.title))
-                    Warning('Same name already exists.'),
+                    Warning('Same name already exists.', small: true),
                 ],
               ),
               value: selected[index],
               onChanged: (val) {
                 setDialogState(() {
                   selected[index] = val!;
-                  toggleMainAction(selected.contains(true));
+                  toggleMainAction(
+                    selected.contains(true),
+                    'Import Selected (${selected.where((s) => s).length} / ${tournaments.length})',
+                  );
                 });
               },
             );
           }).toList(),
         ),
-        InputTitle(
-          'Selected: ${selected.where((s) => s).length} / ${tournaments.length}',
-        ),
       ],
     ),
     mainAction: DialogAction(
-      title: 'Import Selected',
+      title: 'Import Selected (0 / ${tournaments.length})',
       onPressed: selected.where((s) => s).isEmpty
           ? null
           : (_) async {
