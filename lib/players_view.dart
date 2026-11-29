@@ -55,105 +55,109 @@ class _PlayersViewState extends State<PlayersView> {
       icon: Icons.people,
     );
 
-    return Column(
-      crossAxisAlignment: .start,
-      children: [
-        if (widget.tournament.players.isNotEmpty)
-          PlayersViewHeader(
-            widget.tournament,
-            filterCallback: (x) => {
-              setState(() {
-                _filterActive = x;
-              }),
-            },
-          ),
-        Expanded(
-          child: MyList<Player>(
-            key: list,
-            initialItems: widget.tournament.players,
-            separatorBuilder: (index) => index == firstLateJoiner - 1
-                ? Column(
-                    children: [
-                      Divider(
-                        color: Theme.of(context).colorScheme.primary
-                            .withAlpha(100),
-                      ),
-                      Text('Late Joiners:'),
-                    ],
-                  )
-                : null,
-            itemBuilder: (player) {
-              final popupItems = [
-                DialogAction(
-                  title: 'Edit',
-                  icon: editIcon,
-                  onPressed: widget.tournament.isFinished()
-                      ? null
-                      : (_) => showEditPlayerDialog(
-                          context,
-                          widget.tournament,
-                          player,
-                          widget.onPlayersChanged,
-                        ),
+    return widget.tournament.players.isEmpty
+        ? NoDataTile(text: 'No players added yet.', icon: Icons.people)
+        : Column(
+            crossAxisAlignment: .start,
+            children: [
+              if (widget.tournament.players.isNotEmpty)
+                PlayersViewHeader(
+                  widget.tournament,
+                  filterCallback: (x) => {
+                    setState(() {
+                      _filterActive = x;
+                    }),
+                  },
                 ),
-                if (player.leftAt == null)
-                  DialogAction(
-                    title: 'Withdraw',
-                    icon: Icons.person_off,
-                    onPressed: widget.tournament.isFinished()
-                        ? null
-                        : (_) => confirmDisablePlayer(
-                            context,
-                            widget.tournament,
-                            player,
-                            widget.onPlayersChanged,
-                          ),
-                  )
-                else
-                  DialogAction(
-                    title: 'Re-enable',
-                    icon: Icons.person,
-                    onPressed: widget.tournament.isFinished()
-                        ? null
-                        : (_) => confirmReenablePlayer(
-                            context,
-                            widget.tournament,
-                            player,
-                            widget.onPlayersChanged,
-                          ),
-                  ),
-                DialogAction(
-                  title: 'Delete',
-                  icon: deleteIcon,
-                  isDestructive: true,
-                  onPressed: widget.tournament.rounds.isEmpty
-                      ? (_) => confirmDeletePlayer(
-                          context,
-                          widget.tournament,
-                          player,
-                          widget.onPlayersChanged,
+              Expanded(
+                child: MyList<Player>(
+                  key: list,
+                  initialItems: widget.tournament.players,
+                  separatorBuilder: (index) => index == firstLateJoiner - 1
+                      ? Column(
+                          children: [
+                            Divider(
+                              color: Theme.of(context).colorScheme.primary
+                                  .withAlpha(100),
+                            ),
+                            Text('Late Joiners:'),
+                          ],
                         )
                       : null,
-                ),
-              ];
-              final playerIndex = widget.tournament.players.indexOf(player);
+                  itemBuilder: (player) {
+                    final popupItems = [
+                      DialogAction(
+                        title: 'Edit',
+                        icon: editIcon,
+                        onPressed: widget.tournament.isFinished()
+                            ? null
+                            : (_) => showEditPlayerDialog(
+                                context,
+                                widget.tournament,
+                                player,
+                                widget.onPlayersChanged,
+                              ),
+                      ),
+                      if (player.leftAt == null)
+                        DialogAction(
+                          title: 'Withdraw',
+                          icon: Icons.person_off,
+                          onPressed: widget.tournament.isFinished()
+                              ? null
+                              : (_) => confirmDisablePlayer(
+                                  context,
+                                  widget.tournament,
+                                  player,
+                                  widget.onPlayersChanged,
+                                ),
+                        )
+                      else
+                        DialogAction(
+                          title: 'Re-enable',
+                          icon: Icons.person,
+                          onPressed: widget.tournament.isFinished()
+                              ? null
+                              : (_) => confirmReenablePlayer(
+                                  context,
+                                  widget.tournament,
+                                  player,
+                                  widget.onPlayersChanged,
+                                ),
+                        ),
+                      DialogAction(
+                        title: 'Delete',
+                        icon: deleteIcon,
+                        isDestructive: true,
+                        onPressed: widget.tournament.rounds.isEmpty
+                            ? (_) => confirmDeletePlayer(
+                                context,
+                                widget.tournament,
+                                player,
+                                widget.onPlayersChanged,
+                              )
+                            : null,
+                      ),
+                    ];
+                    final playerIndex = widget.tournament.players.indexOf(
+                      player,
+                    );
 
-              return PlayerTile(
-                player: player,
-                index: playerIndex,
-                detailed: true,
-                popup: createPopupMenu(popupItems),
-                onTap: () => showPlayerDetailsDialog(
-                  context,
-                  playerIndex,
-                  widget.tournament,
+                    return PlayerTile(
+                      player: player,
+                      index: playerIndex,
+                      detailed: true,
+                      popup: createPopupMenu(popupItems),
+                      onTap: () => showPlayerDetailsDialog(
+                        context,
+                        playerIndex,
+                        widget.tournament,
+                      ),
+                    );
+                  },
+                  noDataTile: noDataTile,
                 ),
-              );
-            },
-            noDataTile: noDataTile,
-          ),
-        ),
-      ],
-    );
+              ),
+            ],
+          );
   }
 }
