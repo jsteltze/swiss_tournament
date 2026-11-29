@@ -203,7 +203,7 @@ class _ChessTournamentAppState extends State<ChessTournamentApp> {
         createPopupMenu([
           DialogAction(
             title: 'Import',
-            icon: Icons.file_upload,
+            icon: importIcon,
             onPressed: (_) => _importTournaments(),
           ),
           DialogAction(

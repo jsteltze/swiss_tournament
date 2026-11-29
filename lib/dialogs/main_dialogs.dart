@@ -34,7 +34,8 @@ void showImportConfirmationDialog(
   openDialog(
     context,
     title: 'Confirm Import',
-    titleIcon: Icons.upload,
+    titleIcon: importIcon,
+    mainActionEnabled: false,
     child: (ctx, setDialogState, toggleMainAction) => Column(
       mainAxisAlignment: .center,
       mainAxisSize: .min,
