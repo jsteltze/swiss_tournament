@@ -313,7 +313,7 @@ class _RoundsViewState extends State<RoundsView> {
                   _data.removeLast();
                 });
                 widget.onRoundUpdate?.call();
-                showSnackbar(context, 'Round deleted');
+                showSnackbar(context, 'Round ${roundIndex + 1} deleted');
               }
             : null,
       ),
