@@ -1,4 +1,5 @@
 import 'package:js_flutter/components/floating_action_button.dart';
+import 'package:js_flutter/components/modal_bottom_sheet.dart';
 import 'package:js_flutter/components/search_field.dart';
 import 'package:js_flutter/icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -147,8 +148,31 @@ class _TournamentDetailsPageState extends State<TournamentDetailsPage> {
                       });
                     },
                   ),
-                if (!widget.tournament.isFinished())
+                if (!widget.tournament.isFinished()) ...[
+                  createFAB(
+                    context,
+                    'Import Players',
+                    importIcon,
+                    isSecondary: true,
+                    () => showMyModalBottomSheet(
+                      context,
+                      title: 'Import Players',
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: () => {},
+                          icon: Icon(Icons.file_open),
+                          label: Text('from local file'),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: () => {},
+                          icon: Icon(Icons.emoji_events),
+                          label: Text('from other tournament'),
+                        ),
+                      ],
+                    ),
+                  ),
                   createFAB(context, 'Add Player', addIcon, _addPlayer),
+                ],
               ],
             )
           : null,
