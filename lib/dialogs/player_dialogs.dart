@@ -460,18 +460,24 @@ void showEditPlayerDialog(
       title: 'Save',
       onPressed: (_) async {
         if (formKey.currentState!.validate()) {
-          if (tournament.players.any((p) => p.name == nameController.text)) {
-            Player duplicate = tournament.players.firstWhere(
+          final isAdding = player == null;
+          if (isAdding || player!.name != nameController.text.trim()) {
+            // check if the player name already exists
+            int duplicate = tournament.players.indexWhere(
               (p) => p.name == nameController.text,
             );
-            bool confirm = await confirmDuplicatePlayerName(context, duplicate);
-            if (!confirm) {
-              return;
+            if (duplicate != -1) {
+              bool confirm = await confirmDuplicatePlayerName(
+                context,
+                tournament.players[duplicate],
+              );
+              if (!confirm) {
+                return;
+              }
             }
           }
 
           Navigator.of(context).pop(1);
-          final isAdding = player == null;
           player ??= Player(joinedAt: tournament.rounds.length);
           player!.name = nameController.text.trim();
           player!.rating = int.parse(
