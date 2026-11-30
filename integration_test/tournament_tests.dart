@@ -320,4 +320,44 @@ void tournamentTests() {
       expect(find.text('Masters Tournament'), findsNothing);
     });
   });
+
+  group('Delete Tournament Tests', () {
+    testWidgets('Delete tournament from the main page', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(JsFlutterApp(ChessTournamentApp()));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      // Long-tap on the tournament card to open the popup menu
+      final tournamentCard = find.text('Spring Chess Cup 2025').first;
+      await tester.longPress(tournamentCard);
+      await tester.pumpAndSettle();
+
+      // Wait for the popup menu and tap 'Delete'
+      final deleteOption = find.text('Delete');
+      expect(deleteOption, findsOneWidget);
+      await tester.tap(deleteOption);
+      await tester.pumpAndSettle();
+
+      // Verify the edit tournament dialog opens
+      expect(find.text('Delete Tournament'), findsOneWidget);
+
+      // Submit
+      final saveButton = find.text('Delete');
+      expect(saveButton, findsOneWidget);
+      await tester.tap(saveButton);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      // Check success snackbar
+      expect(
+        find.text('Tournament "Spring Chess Cup 2025" deleted'),
+        findsOneWidget,
+      );
+
+      // Verify the deleted title no longer appears on the main list
+      expect(find.text('Spring Chess Cup 2025'), findsNothing);
+    });
+  });
 }

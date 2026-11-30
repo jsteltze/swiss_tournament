@@ -44,3 +44,4 @@ This project is a Flutter application written in Dart.
 - Alles durchspielen am AGM Turnier
 - Encounter Liste auch als Animierte Liste
 - schicke Animation wenn Ergebnis eingetragen wird
+- Player dismissable

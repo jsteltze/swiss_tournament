@@ -169,6 +169,9 @@ void playerTests() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
+      // Check success snackbar
+      expect(find.text('Player "Fiona Gallagher" edited'), findsOneWidget);
+
       // Verify new list order where Fiona Gallagher (1900) is now at the top
       final updatedPlayerTiles = tester
           .widgetList<PlayerTile>(find.byType(PlayerTile))
