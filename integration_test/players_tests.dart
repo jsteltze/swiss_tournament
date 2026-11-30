@@ -124,6 +124,72 @@ void playerTests() {
       ]);
     });
 
+    testWidgets('Add player that already exists', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        JsFlutterApp(
+          TournamentDetailsPage(
+            tournament: tournament,
+            storage: TournamentDB(),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      await addPlayersHelper(tester, [
+        {'name': 'Bob Jones', 'rating': '750'},
+      ]);
+
+      // Verify duplicate tournament name confirmation dialog appears
+      expect(find.text('Confirm Name'), findsOneWidget);
+
+      // Tap 'Back to editing' (cancel) to go back to editing dialog
+      final backToEditingButton = find.text('Back to editing');
+      expect(backToEditingButton, findsOneWidget);
+      await tester.tap(backToEditingButton);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      // Verify confirmation dialog closes and New Tournament dialog remains open
+      expect(find.text('Confirm Name'), findsNothing);
+      expect(find.text('New Player'), findsOneWidget);
+
+      // Tap Save again and now confirm
+      // Tap Save
+      final saveButton = find.text('Save');
+      expect(saveButton, findsOneWidget);
+      await tester.tap(saveButton);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('Confirm Name'), findsOneWidget);
+      final confirmButton = find.text('Confirm');
+      expect(confirmButton, findsOneWidget);
+      await tester.tap(confirmButton);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      // Verify new list order where Fiona Gallagher (1900) is now at the top
+      final updatedPlayerTiles = tester
+          .widgetList<PlayerTile>(find.byType(PlayerTile))
+          .toList();
+      final updatedNames = updatedPlayerTiles
+          .map((tile) => tile.player.name)
+          .toList();
+
+      expect(updatedNames, [
+        'Alice Smith', // 1800
+        'Bob Jones', // 1750
+        'Charlie Brown', // 1600
+        'Diana Prince', // 1550
+        'Evan Wright', // 1400
+        'Bob Jones', // 750
+        'Fiona Gallagher', // N/A
+      ]);
+    });
+  });
+
+  group('Edit Player Tests', () {
     testWidgets('Edit player rating on pre-populated tournament state', (
       WidgetTester tester,
     ) async {
@@ -187,9 +253,12 @@ void playerTests() {
         'Charlie Brown', // 1600
         'Diana Prince', // 1550
         'Evan Wright', // 1400
+        'Bob Jones', // 750
       ]);
     });
+  });
 
+  group('Delete Player Tests', () {
     testWidgets('Delete player', (WidgetTester tester) async {
       // Launch directly into TournamentDetailsPage
       await tester.pumpWidget(
@@ -239,7 +308,9 @@ void playerTests() {
 
       expect(find.text('Fiona Gallagher'), findsNothing);
     });
+  });
 
+  group('Disable and Filter Player Tests', () {
     testWidgets('Disable a player and filter active players', (
       WidgetTester tester,
     ) async {
@@ -254,9 +325,9 @@ void playerTests() {
       );
       await tester.pumpAndSettle();
 
-      // Open three-dot popup menu for Bob Jones
+      // Open three-dot popup menu for Charlie Brown
       final fionaTile = find.ancestor(
-        of: find.text('Bob Jones'),
+        of: find.text('Charlie Brown'),
         matching: find.byType(PlayerTile),
       );
       final fionaMenu = find.descendant(
@@ -282,14 +353,14 @@ void playerTests() {
       await tester.pump(const Duration(milliseconds: 500));
 
       // Check success snackbar and clear it
-      expect(find.text('Player "Bob Jones" disabled'), findsOneWidget);
+      expect(find.text('Player "Charlie Brown" disabled'), findsOneWidget);
       ScaffoldMessenger.of(tester.element(find.byType(Scaffold)))
           .clearSnackBars();
       await tester.pump();
 
-      // Verify Bob Jones is still in the list but crossed out
-      expect(find.text('Bob Jones'), findsOneWidget);
-      final Text fionaTextWidget = tester.widget(find.text('Bob Jones'));
+      // Verify Charlie Brown is still in the list but crossed out
+      expect(find.text('Charlie Brown'), findsOneWidget);
+      final Text fionaTextWidget = tester.widget(find.text('Charlie Brown'));
       expect(fionaTextWidget.style?.decoration, TextDecoration.lineThrough);
 
       // Expand the player header (ExpansionTile)
@@ -301,14 +372,14 @@ void playerTests() {
       // Verify the filter chip is displayed with label "active (5)"
       final filterChip = find.byType(FilterChip);
       expect(filterChip, findsOneWidget);
-      expect(find.text('active (4)'), findsOneWidget);
+      expect(find.text('active (5)'), findsOneWidget);
 
       // Activate the filter chip
       await tester.tap(filterChip);
       await tester.pumpAndSettle();
 
       // Verify disabled player disappears from the list
-      expect(find.text('Bob Jones'), findsNothing);
+      expect(find.text('Charlie Brown'), findsNothing);
 
       // Verify active players remain in the list
       expect(find.text('Alice Smith'), findsOneWidget);
@@ -328,9 +399,9 @@ void playerTests() {
       );
       await tester.pumpAndSettle();
 
-      // Open three-dot popup menu for Bob Jones
+      // Open three-dot popup menu for Charlie Brown
       final fionaTile = find.ancestor(
-        of: find.text('Bob Jones'),
+        of: find.text('Charlie Brown'),
         matching: find.byType(PlayerTile),
       );
       final fionaMenu = find.descendant(
@@ -356,15 +427,15 @@ void playerTests() {
       await tester.pump(const Duration(milliseconds: 500));
 
       // Check success snackbar and clear it
-      expect(find.text('Player "Bob Jones" re-enabled'), findsOneWidget);
+      expect(find.text('Player "Charlie Brown" re-enabled'), findsOneWidget);
       ScaffoldMessenger.of(tester.element(find.byType(Scaffold)))
           .clearSnackBars();
       await tester.pump();
 
-      // Verify Bob Jones is still in the list but crossed out
-      expect(find.text('Bob Jones'), findsOneWidget);
-      final Text fionaTextWidget = tester.widget(find.text('Bob Jones'));
-      expect(fionaTextWidget.style?.decoration, TextDecoration.none);
+      // Verify Charlie Brown is normal in the list
+      expect(find.text('Charlie Brown'), findsOneWidget);
+      final Text fionaTextWidget = tester.widget(find.text('Charlie Brown'));
+      expect(fionaTextWidget.style?.decoration, null);
 
       // Expand the player header (ExpansionTile)
       final expansionTile = find.byType(ExpansionTile);
@@ -375,14 +446,14 @@ void playerTests() {
       // Verify the filter chip is displayed with label "active (5)"
       final filterChip = find.byType(FilterChip);
       expect(filterChip, findsOneWidget);
-      expect(find.text('active (5)'), findsOneWidget);
+      expect(find.text('active (6)'), findsOneWidget);
 
       // Activate the filter chip
       await tester.tap(filterChip);
       await tester.pumpAndSettle();
 
       // Verify re-enabled player is the list
-      expect(find.text('Bob Jones'), findsOneWidget);
+      expect(find.text('Charlie Brown'), findsOneWidget);
     });
   });
 }
