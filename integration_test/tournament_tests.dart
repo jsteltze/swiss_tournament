@@ -37,6 +37,13 @@ Future<void> createTournamentHelper(
   await tester.tap(saveButton);
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 500));
+
+  // Check success snackbar
+  expect(find.text('Tournament "$title" added'), findsOneWidget);
+
+  // Clear active SnackBars via ScaffoldMessenger
+  ScaffoldMessenger.of(tester.element(find.byType(Scaffold))).clearSnackBars();
+  await tester.pump();
 }
 
 /// Helper to add multiple players via UI.
@@ -355,9 +362,115 @@ void tournamentTests() {
         find.text('Tournament "Spring Chess Cup 2025" deleted'),
         findsOneWidget,
       );
+      // Clear active SnackBars via ScaffoldMessenger
+      ScaffoldMessenger.of(tester.element(find.byType(Scaffold)))
+          .clearSnackBars();
+      await tester.pump();
 
       // Verify the deleted title no longer appears on the main list
       expect(find.text('Spring Chess Cup 2025'), findsNothing);
+    });
+
+    testWidgets('Delete tournament from the details page', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(JsFlutterApp(ChessTournamentApp()));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      await createTournamentHelper(
+        tester,
+        title: 'Spring Chess Cup 2025',
+        rounds: '5',
+      );
+
+      // Open three-dot popup menu in AppBar
+      final menuButton = find.byType(PopupMenuButton<String>);
+      expect(menuButton, findsWidgets);
+      await tester.tap(menuButton.last);
+      await tester.pumpAndSettle();
+
+      // Tap 'Edit' option in popup menu
+      final editOption = find.text('Delete');
+      expect(editOption, findsOneWidget);
+      await tester.tap(editOption);
+      await tester.pumpAndSettle();
+
+      // Verify Delete Tournament dialog opens
+      expect(find.text('Delete Tournament'), findsOneWidget);
+
+      // Save changes
+      final saveButton = find.text('Delete');
+      expect(saveButton, findsOneWidget);
+      await tester.tap(saveButton);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      // Check success snackbar
+      expect(
+        find.text('Tournament "Spring Chess Cup 2025" deleted'),
+        findsOneWidget,
+      );
+      // Clear active SnackBars via ScaffoldMessenger
+      ScaffoldMessenger.of(tester.element(find.byType(Scaffold)))
+          .clearSnackBars();
+      await tester.pump();
+
+      // navigated back to main screen
+      expect(find.text('Chess Swiss Tournament'), findsOneWidget);
+
+      expect(find.text('Spring Chess Cup 2025'), findsNothing);
+    });
+
+    testWidgets('Delete tournament by dismissing tournament card', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(JsFlutterApp(ChessTournamentApp()));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      await createTournamentHelper(
+        tester,
+        title: 'Dismissable Tournament',
+        rounds: '5',
+      );
+
+      // Navigate back to main list
+      await tester.pageBack();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      // Verify tournament card is present on the main list
+      final tournamentCard = find.text('Dismissable Tournament');
+      expect(tournamentCard, findsOneWidget);
+
+      // Swipe / drag the tournament card to trigger dismiss action
+      await tester.drag(tournamentCard, const Offset(500.0, 0.0));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      // Verify Delete Tournament confirmation dialog appears
+      expect(find.text('Delete Tournament'), findsOneWidget);
+
+      // Confirm deletion
+      final deleteButton = find.text('Delete');
+      expect(deleteButton, findsOneWidget);
+      await tester.tap(deleteButton);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      // Check success snackbar
+      expect(
+        find.text('Tournament "Dismissable Tournament" deleted'),
+        findsOneWidget,
+      );
+      // Clear active SnackBars via ScaffoldMessenger
+      ScaffoldMessenger.of(tester.element(find.byType(Scaffold)))
+          .clearSnackBars();
+      await tester.pump();
+
+      // Verify tournament card is removed from the list
+      expect(find.text('Dismissable Tournament'), findsNothing);
     });
   });
 }
