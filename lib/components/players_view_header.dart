@@ -6,32 +6,27 @@ import 'package:swiss_tournament/data/tournament.dart';
 
 import '../dialogs/rating_distribution_dialog.dart';
 
-class PlayersViewHeader extends StatefulWidget {
+class PlayersViewHeader extends StatelessWidget {
   final Tournament tournament;
   final Function(bool) filterCallback;
+  final bool filter;
 
   const PlayersViewHeader(
     this.tournament, {
     required this.filterCallback,
+    this.filter = false,
     super.key,
   });
 
   @override
-  State<PlayersViewHeader> createState() => _PlayersViewHeaderState();
-}
-
-class _PlayersViewHeaderState extends State<PlayersViewHeader> {
-  bool _filterActive = false;
-
-  @override
   Widget build(BuildContext context) {
-    final int playersWithRating = widget.tournament.players
+    final int playersWithRating = tournament.players
         .where((p) => p.rating > 0)
         .length;
     double averageRating = 0;
     if (playersWithRating > 1) {
       averageRating =
-          widget.tournament.players
+          tournament.players
               .where((p) => p.rating > 0)
               .map((p) => p.rating)
               .fold(0, (a, b) => a + b) /
@@ -46,10 +41,10 @@ class _PlayersViewHeaderState extends State<PlayersViewHeader> {
         color: Theme.of(context).colorScheme.primary,
       ),
       headerWidgets: [
-        MyBadge(widget.tournament.players.length.toString(), variant: .primary),
+        MyBadge(tournament.players.length.toString(), variant: .primary),
       ],
       extensionWidgets: [
-        if (widget.tournament.isFinished())
+        if (tournament.isFinished())
           InfoPanel(
             Text('Players are read-only because the tournament is finished.'),
           ),
@@ -60,15 +55,10 @@ class _PlayersViewHeaderState extends State<PlayersViewHeader> {
               padding: .symmetric(horizontal: 15),
               child: FilterChip(
                 label: Text(
-                  'active (${widget.tournament.players.where((p) => p.leftAt == null).length})',
+                  'active (${tournament.players.where((p) => p.leftAt == null).length})',
                 ),
-                selected: _filterActive,
-                onSelected: (x) {
-                  setState(() {
-                    _filterActive = x;
-                  });
-                  widget.filterCallback.call(x);
-                },
+                selected: filter,
+                onSelected: filterCallback,
               ),
             ),
             if (playersWithRating > 1)
@@ -76,7 +66,7 @@ class _PlayersViewHeaderState extends State<PlayersViewHeader> {
                 padding: .symmetric(horizontal: 15),
                 child: OutlinedButton(
                   onPressed: () =>
-                      openRatingDistributionDialog(widget.tournament, context),
+                      openRatingDistributionDialog(tournament, context),
                   child: Column(
                     crossAxisAlignment: .end,
                     children: [

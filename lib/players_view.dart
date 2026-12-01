@@ -51,8 +51,19 @@ class _PlayersViewState extends State<PlayersView> {
     list.currentState?.doFiltering(filteredPlayers2);
 
     final noDataTile = NoDataTile(
-      text: 'No players named "${widget.filter}".',
+      text:
+          'No ${widget.filter == '' ? 'active players.' : 'players named "${widget.filter}".'}',
       icon: Icons.people,
+      actionButton: widget.filter == ''
+          ? DialogAction(
+              title: 'Clear Filters',
+              onPressed: (_) {
+                setState(() {
+                  _filterActive = false;
+                });
+              },
+            )
+          : null,
     );
 
     return widget.tournament.players.isEmpty
@@ -63,6 +74,7 @@ class _PlayersViewState extends State<PlayersView> {
               if (widget.tournament.players.isNotEmpty)
                 PlayersViewHeader(
                   widget.tournament,
+                  filter: _filterActive,
                   filterCallback: (x) => {
                     setState(() {
                       _filterActive = x;
