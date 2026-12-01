@@ -15,6 +15,8 @@ import 'package:swiss_tournament/data/tournament_storage_db.dart';
 import 'package:swiss_tournament/main.dart';
 import 'package:swiss_tournament/tournament_details_page.dart';
 
+import 'widgettesterx.dart';
+
 /// Helper to create a new tournament via UI.
 Future<void> createTournamentHelper(
   WidgetTester tester, {
@@ -39,11 +41,7 @@ Future<void> createTournamentHelper(
   await tester.pump(const Duration(milliseconds: 500));
 
   // Check success snackbar
-  expect(find.text('Tournament "$title" added'), findsOneWidget);
-
-  // Clear active SnackBars via ScaffoldMessenger
-  ScaffoldMessenger.of(tester.element(find.byType(Scaffold))).clearSnackBars();
-  await tester.pump();
+  await tester.checkSnackbar('Tournament "$title" added');
 }
 
 /// Helper to add multiple players via UI.
@@ -52,10 +50,7 @@ Future<void> addPlayersHelper(
   List<Map<String, String>> players,
 ) async {
   for (final player in players) {
-    final addPlayerFab = find.byTooltip('Add Player');
-    await tester.tap(addPlayerFab);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+    await tester.clickFAB('Add Player');
 
     final nameField = find.widgetWithText(TextFormField, 'Player name');
     final ratingField = find.widgetWithText(TextFormField, 'Player rating');
@@ -64,10 +59,7 @@ Future<void> addPlayersHelper(
     await tester.enterText(ratingField, player['rating']!);
     await tester.pump();
 
-    final savePlayerButton = find.text('Save');
-    await tester.tap(savePlayerButton);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+    await tester.clickButton('Save');
   }
 }
 
@@ -106,9 +98,7 @@ void tournamentTests() {
       );
 
       // Navigate back from details page to main list
-      await tester.pageBack();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.back();
 
       // Verify that the tournament appears on the list
       expect(find.text('Spring Chess Cup 2025'), findsOneWidget);
@@ -120,11 +110,7 @@ void tournamentTests() {
       await tester.pump(const Duration(seconds: 1));
 
       // Tap FAB to open New Tournament dialog
-      final fab = find.byType(FloatingActionButton);
-      expect(fab, findsOneWidget);
-      await tester.tap(fab);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.clickFAB('Add Tournament');
 
       expect(find.text('New Tournament'), findsOneWidget);
 
@@ -137,10 +123,7 @@ void tournamentTests() {
       await tester.pump();
 
       // Tap Save button to trigger validation
-      final saveButton = find.text('Save');
-      expect(saveButton, findsOneWidget);
-      await tester.tap(saveButton);
-      await tester.pump();
+      await tester.clickButton('Save');
 
       // Verify that validator error hint is displayed
       expect(find.text('Please enter a tournament title'), findsOneWidget);
@@ -156,11 +139,7 @@ void tournamentTests() {
       expect(find.text('Spring Chess Cup 2025'), findsOneWidget);
 
       // Open New Tournament dialog to create second tournament with same title
-      final fab = find.byType(FloatingActionButton);
-      expect(fab, findsOneWidget);
-      await tester.tap(fab);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.clickFAB('Add Tournament');
 
       expect(find.text('New Tournament'), findsOneWidget);
 
@@ -174,42 +153,26 @@ void tournamentTests() {
       await tester.pump();
 
       // Tap Save
-      final saveButton = find.text('Save');
-      expect(saveButton, findsOneWidget);
-      await tester.tap(saveButton);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.clickButton('Save');
 
       // Verify duplicate tournament name confirmation dialog appears
       expect(find.text('Confirm Name'), findsOneWidget);
 
       // Tap 'Back to editing' (cancel) to go back to editing dialog
-      final backToEditingButton = find.text('Back to editing');
-      expect(backToEditingButton, findsOneWidget);
-      await tester.tap(backToEditingButton);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.clickButton('Back to editing');
 
       // Verify confirmation dialog closes and New Tournament dialog remains open
       expect(find.text('Confirm Name'), findsNothing);
       expect(find.text('New Tournament'), findsOneWidget);
 
       // Tap Save again and now confirm
-      await tester.tap(saveButton);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.clickButton('Save');
 
       expect(find.text('Confirm Name'), findsOneWidget);
-      final confirmButton = find.text('Confirm');
-      expect(confirmButton, findsOneWidget);
-      await tester.tap(confirmButton);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.clickButton('Confirm');
 
       // Navigate back to main list
-      await tester.pageBack();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.back();
 
       // Verify two tournaments with the same title appear on the list
       expect(find.text('Spring Chess Cup 2025'), findsNWidgets(2));
@@ -255,11 +218,7 @@ void tournamentTests() {
       await tester.pump();
 
       // Submit
-      final saveButton = find.text('Save');
-      expect(saveButton, findsOneWidget);
-      await tester.tap(saveButton);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.clickButton('Save');
 
       // Verify the updated title appears on the main list
       expect(find.text('Autumn Chess Cup 2025'), findsOneWidget);
@@ -315,11 +274,7 @@ void tournamentTests() {
       await tester.pump();
 
       // Save changes
-      final saveButton = find.text('Save');
-      expect(saveButton, findsOneWidget);
-      await tester.tap(saveButton);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.clickButton('Save');
 
       // Verify updated title and rounds appear on the details page AppBar
       expect(find.text('Grandmasters Championship'), findsOneWidget);
@@ -351,21 +306,10 @@ void tournamentTests() {
       expect(find.text('Delete Tournament'), findsOneWidget);
 
       // Submit
-      final saveButton = find.text('Delete');
-      expect(saveButton, findsOneWidget);
-      await tester.tap(saveButton);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.clickButton('Delete');
 
       // Check success snackbar
-      expect(
-        find.text('Tournament "Spring Chess Cup 2025" deleted'),
-        findsOneWidget,
-      );
-      // Clear active SnackBars via ScaffoldMessenger
-      ScaffoldMessenger.of(tester.element(find.byType(Scaffold)))
-          .clearSnackBars();
-      await tester.pump();
+      await tester.checkSnackbar('Tournament "Spring Chess Cup 2025" deleted');
 
       // Verify the deleted title no longer appears on the main list
       expect(find.text('Spring Chess Cup 2025'), findsNothing);
@@ -400,21 +344,10 @@ void tournamentTests() {
       expect(find.text('Delete Tournament'), findsOneWidget);
 
       // Save changes
-      final saveButton = find.text('Delete');
-      expect(saveButton, findsOneWidget);
-      await tester.tap(saveButton);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.clickButton('Delete');
 
       // Check success snackbar
-      expect(
-        find.text('Tournament "Spring Chess Cup 2025" deleted'),
-        findsOneWidget,
-      );
-      // Clear active SnackBars via ScaffoldMessenger
-      ScaffoldMessenger.of(tester.element(find.byType(Scaffold)))
-          .clearSnackBars();
-      await tester.pump();
+      await tester.checkSnackbar('Tournament "Spring Chess Cup 2025" deleted');
 
       // navigated back to main screen
       expect(find.text('Chess Swiss Tournament'), findsOneWidget);
@@ -436,9 +369,7 @@ void tournamentTests() {
       );
 
       // Navigate back to main list
-      await tester.pageBack();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.back();
 
       // Verify tournament card is present on the main list
       final tournamentCard = find.text('Dismissable Tournament');
@@ -453,24 +384,48 @@ void tournamentTests() {
       expect(find.text('Delete Tournament'), findsOneWidget);
 
       // Confirm deletion
-      final deleteButton = find.text('Delete');
-      expect(deleteButton, findsOneWidget);
-      await tester.tap(deleteButton);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.clickButton('Delete');
 
       // Check success snackbar
-      expect(
-        find.text('Tournament "Dismissable Tournament" deleted'),
-        findsOneWidget,
-      );
-      // Clear active SnackBars via ScaffoldMessenger
-      ScaffoldMessenger.of(tester.element(find.byType(Scaffold)))
-          .clearSnackBars();
-      await tester.pump();
+      await tester.checkSnackbar('Tournament "Dismissable Tournament" deleted');
 
       // Verify tournament card is removed from the list
       expect(find.text('Dismissable Tournament'), findsNothing);
+    });
+
+    testWidgets('Delete tournament by dismissing tournament card (cancelled)', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(JsFlutterApp(ChessTournamentApp()));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      await createTournamentHelper(
+        tester,
+        title: 'Dismissable Tournament',
+        rounds: '5',
+      );
+
+      // Navigate back to main list
+      await tester.back();
+
+      // Verify tournament card is present on the main list
+      final tournamentCard = find.text('Dismissable Tournament');
+      expect(tournamentCard, findsOneWidget);
+
+      // Swipe / drag the tournament card to trigger dismiss action
+      await tester.drag(tournamentCard, const Offset(500.0, 0.0));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      // Verify Delete Tournament confirmation dialog appears
+      expect(find.text('Delete Tournament'), findsOneWidget);
+
+      // Cancel deletion
+      await tester.clickButton('Cancel');
+
+      // Verify tournament card is not removed from the list
+      expect(find.text('Dismissable Tournament'), findsOneWidget);
     });
   });
 }

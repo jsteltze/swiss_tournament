@@ -11,6 +11,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:swiss_tournament/main.dart';
 
+import 'widgettesterx.dart';
+
 void generalTests() {
   group('Welcome Dialog Tests', () {
     testWidgets(
@@ -44,13 +46,7 @@ void generalTests() {
         expect(dialogLogoFinder, findsOneWidget);
 
         // Verify "Get Started" button is visible
-        final getStartedButton = find.text('Get Started');
-        expect(getStartedButton, findsOneWidget);
-
-        // Dismiss dialog
-        await tester.tap(getStartedButton);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 500));
+        await tester.clickButton('Get Started');
 
         // Verify dialog is dismissed
         expect(find.text('Welcome!'), findsNothing);
