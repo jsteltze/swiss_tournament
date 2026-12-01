@@ -3,7 +3,7 @@ import 'package:js_flutter/components/no_data_tile.dart';
 import 'package:js_flutter/components/popup_menu.dart';
 import 'package:js_flutter/icons.dart';
 import 'package:js_flutter/utils/dialog_utils.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide DismissAction;
 import 'package:swiss_tournament/components/player_tile.dart';
 import 'package:swiss_tournament/components/players_view_header.dart';
 import 'package:swiss_tournament/data/player.dart';
@@ -96,6 +96,18 @@ class _PlayersViewState extends State<PlayersView> {
                           ],
                         )
                       : null,
+                  onDismissedPrimary: DismissAction(
+                    title: 'delete',
+                    icon: deleteIcon,
+                    isDestructive: true,
+                    onDismissed: (_) => {},
+                    confirmDismiss: (p) => confirmDeletePlayer(
+                      context,
+                      widget.tournament,
+                      p,
+                      widget.onPlayersChanged,
+                    ),
+                  ),
                   itemBuilder: (player) {
                     final popupItems = [
                       DialogAction(

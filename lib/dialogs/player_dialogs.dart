@@ -310,13 +310,13 @@ Future<bool> confirmDuplicatePlayerName(
   return result == 1;
 }
 
-void confirmDeletePlayer(
+Future<bool> confirmDeletePlayer(
   BuildContext context,
   Tournament tournament,
   Player player,
   VoidCallback? onPlayersChanged,
-) {
-  openDialog(
+) async {
+  final result = await openDialog(
     context,
     title: 'Delete Player',
     titleIcon: deleteIcon,
@@ -337,6 +337,7 @@ void confirmDeletePlayer(
       },
     ),
   );
+  return result == 1;
 }
 
 void confirmDisablePlayer(
