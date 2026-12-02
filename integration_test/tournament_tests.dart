@@ -5,6 +5,8 @@
 // gestures. You can also use WidgetTester to find child widgets in the widget
 // tree, read text, and verify that the values of widget properties are correct.
 
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:js_flutter/components/app_layout.dart';
 import 'package:material_ui/material_ui.dart';
@@ -61,6 +63,20 @@ Future<void> addPlayersHelper(
 
     await tester.clickButton('Save');
   }
+}
+
+Future<void> selectMainMenu(WidgetTester tester, String menu) async {
+  // Open main app popup menu in AppBar
+  final menuButton = find.byType(PopupMenuButton<String>);
+  expect(menuButton, findsOneWidget);
+  await tester.tap(menuButton);
+  await tester.pumpAndSettle();
+
+  // Tap menu option
+  final exportOption = find.text(menu);
+  expect(exportOption, findsOneWidget);
+  await tester.tap(exportOption);
+  await tester.pumpAndSettle();
 }
 
 /// Helper function to configure the test database resource file path.
@@ -426,6 +442,69 @@ void tournamentTests() {
 
       // Verify tournament card is not removed from the list
       expect(find.text('Dismissable Tournament'), findsOneWidget);
+    });
+  });
+
+  group('Export Tournament Tests', () {
+    testWidgets('Export all tournaments and verify file in Downloads folder', (
+      WidgetTester tester,
+    ) async {
+      /*final File exportedFile = File(
+        '/storage/emulated/0/Download/tournaments.json',
+      );
+      if (exportedFile.existsSync()) {
+        exportedFile.deleteSync();
+      }*/
+
+      await tester.pumpWidget(JsFlutterApp(ChessTournamentApp()));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      // Create two tournaments to export
+      await createTournamentHelper(
+        tester,
+        title: 'Export Test Tournament A',
+        rounds: '5',
+      );
+      await tester.back();
+
+      await createTournamentHelper(
+        tester,
+        title: 'Export Test Tournament B',
+        rounds: '7',
+      );
+      await tester.back();
+
+      // Verify both tournaments appear on the main page list
+      expect(find.text('Export Test Tournament A'), findsOneWidget);
+      expect(find.text('Export Test Tournament B'), findsOneWidget);
+
+      await selectMainMenu(tester, 'Export');
+
+      final filename = DateTime.now().millisecondsSinceEpoch.toString();
+
+      // Verify Export Tournaments dialog is open
+      expect(find.text('Export Tournaments'), findsOneWidget);
+      final fileField = find.widgetWithText(TextFormField, 'Filename');
+      await tester.enterText(fileField, filename);
+
+      // Submit export with default filename ('tournaments.json')
+      await tester.clickButton('Export Selected (4 / 4)', 3000);
+
+      // Check success snackbar
+      await tester.checkSnackbar('"$filename.json" exported to Downloads');
+
+      final File exportedFile = File(
+        '/storage/emulated/0/Download/$filename.json',
+      );
+
+      // Verify the exported file exists in the Downloads directory
+      expect(exportedFile.existsSync(), isTrue);
+
+      // Verify the file content contains both tournament names
+      final String fileContent = await exportedFile.readAsString();
+      expect(fileContent, contains('Export Test Tournament A'));
+      expect(fileContent, contains('Export Test Tournament B'));
     });
   });
 }
