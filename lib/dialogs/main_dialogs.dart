@@ -165,7 +165,7 @@ void showExportDialog(BuildContext context, List<Tournament> tournaments) {
                   selected[index] = val!;
                   toggleMainAction(
                     selected.contains(true),
-                    'Export Selected: ${selected.where((s) => s).length} / ${tournaments.length}',
+                    'Export Selected (${selected.where((s) => s).length} / ${tournaments.length})',
                   );
                 });
               },

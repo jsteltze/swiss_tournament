@@ -5,6 +5,7 @@
 // gestures. You can also use WidgetTester to find child widgets in the widget
 // tree, read text, and verify that the values of widget properties are correct.
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -505,6 +506,99 @@ void tournamentTests() {
       final String fileContent = await exportedFile.readAsString();
       expect(fileContent, contains('Export Test Tournament A'));
       expect(fileContent, contains('Export Test Tournament B'));
+      final dynamic decoded = jsonDecode(fileContent);
+
+      List<Tournament> parsedTournaments = [];
+
+      if (decoded is List) {
+        // List of tournaments
+        parsedTournaments = decoded
+            .map((json) => Tournament.fromJson(json))
+            .toList();
+      } else if (decoded is Map<String, dynamic>) {
+        // Single tournament
+        parsedTournaments = [Tournament.fromJson(decoded)];
+      }
+      expect(parsedTournaments.length, 4);
+    });
+
+    testWidgets('Export one tournament and verify file in Downloads folder', (
+      WidgetTester tester,
+    ) async {
+      /*final File exportedFile = File(
+        '/storage/emulated/0/Download/tournaments.json',
+      );
+      if (exportedFile.existsSync()) {
+        exportedFile.deleteSync();
+      }*/
+
+      await tester.pumpWidget(JsFlutterApp(ChessTournamentApp()));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      await selectMainMenu(tester, 'Export');
+
+      final filename = DateTime.now().millisecondsSinceEpoch.toString();
+
+      // Verify Export Tournaments dialog is open
+      expect(find.text('Export Tournaments'), findsOneWidget);
+      final fileField = find.widgetWithText(TextFormField, 'Filename');
+      await tester.enterText(fileField, filename);
+
+      final cb = find.widgetWithText(
+        CheckboxListTile,
+        'Export Test Tournament A',
+      );
+      await tester.tap(cb);
+      await tester.pump();
+      await tester.pump(Duration(milliseconds: 500));
+      final cb2 = find.widgetWithText(
+        CheckboxListTile,
+        'Export Test Tournament B',
+      );
+      await tester.tap(cb2);
+      await tester.pump();
+      await tester.pump(Duration(milliseconds: 500));
+      final cb3 = find.widgetWithText(
+        CheckboxListTile,
+        'Dismissable Tournament',
+      );
+      await tester.tap(cb3);
+      await tester.pump();
+      await tester.pump(Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+
+      // Submit export with default filename ('tournaments.json')
+      await tester.clickButton('Export Selected (1 / 4)', 3000);
+      await tester.pumpAndSettle();
+
+      // Check success snackbar
+      await tester.checkSnackbar('"$filename.json" exported to Downloads');
+
+      final File exportedFile = File(
+        '/storage/emulated/0/Download/$filename.json',
+      );
+
+      // Verify the exported file exists in the Downloads directory
+      expect(exportedFile.existsSync(), isTrue);
+
+      // Verify the file content contains both tournament names
+      final String fileContent = await exportedFile.readAsString();
+      expect(fileContent, contains('Autumn Chess Cup 2025'));
+      final dynamic decoded = jsonDecode(fileContent);
+
+      List<Tournament> parsedTournaments = [];
+
+      if (decoded is List) {
+        // List of tournaments
+        parsedTournaments = decoded
+            .map((json) => Tournament.fromJson(json))
+            .toList();
+      } else if (decoded is Map<String, dynamic>) {
+        // Single tournament
+        parsedTournaments = [Tournament.fromJson(decoded)];
+      }
+      expect(parsedTournaments.length, 1);
     });
   });
 }
