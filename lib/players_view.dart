@@ -51,10 +51,13 @@ class _PlayersViewState extends State<PlayersView> {
     list.currentState?.doFiltering(filteredPlayers2);
 
     final noDataTile = NoDataTile(
-      text:
-          'No ${widget.filter == '' ? 'active players.' : 'players named "${widget.filter}".'}',
+      text: widget.filter == '' && !_filterActive
+          ? ''
+          : (widget.filter != ''
+                ? 'No players named "${widget.filter}".'
+                : 'No active players.'),
       icon: Icons.people,
-      actionButton: widget.filter == ''
+      actionButton: widget.filter == '' && _filterActive
           ? DialogAction(
               title: 'Clear Filters',
               onPressed: (_) {
