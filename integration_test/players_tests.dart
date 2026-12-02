@@ -267,7 +267,7 @@ void playerTests() {
       expect(find.text('Fiona Gallagher'), findsNothing);
     });
 
-    testWidgets('Delete tournament by dismissing player card', (
+    testWidgets('Delete player by dismissing player card', (
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
@@ -304,7 +304,7 @@ void playerTests() {
       expect(find.text('Evan Wright'), findsNothing);
     });
 
-    testWidgets('Delete tournament by dismissing player card (cancelled)', (
+    testWidgets('Delete player by dismissing player card (cancelled)', (
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
@@ -487,10 +487,69 @@ void playerTests() {
 
       expect(find.text('No active players.'), findsOneWidget);
 
-      await tester.clickButton('Clear Filters', 1000);
+      await tester.clickButton('Clear Filters');
+      await tester.pumpAndSettle();
 
       expect(find.text('Alice Smith'), findsOneWidget);
+      expect(find.text('Bob Jones'), findsOneWidget);
+    });
+  });
+
+  group('Search Player Tests', () {
+    testWidgets('Search players by name', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        JsFlutterApp(
+          TournamentDetailsPage(
+            tournament: tournament,
+            storage: TournamentDB(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Open the search bar
+      final searchIcon = find.byIcon(Icons.search);
+      expect(searchIcon, findsOneWidget);
+      await tester.tap(searchIcon);
+      await tester.pumpAndSettle();
+
+      final searchInput = find.byType(TextField);
+      expect(searchInput, findsOneWidget);
+
+      // Search for "li" -> two players match (Alice Smith, Charlie Brown)
+      await tester.enterText(searchInput, 'li');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PlayerTile), findsNWidgets(2));
+      expect(find.text('Alice Smith'), findsOneWidget);
       expect(find.text('Charlie Brown'), findsOneWidget);
+
+      // Search for "lic" -> only one player matches (Alice Smith)
+      await tester.enterText(searchInput, 'lic');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PlayerTile), findsOneWidget);
+      expect(find.text('Alice Smith'), findsOneWidget);
+      expect(find.text('Charlie Brown'), findsNothing);
+
+      // Search for "licx" -> no players match and no data tile appears
+      await tester.enterText(searchInput, 'licx');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PlayerTile), findsNothing);
+      expect(find.text('No players named "licx".'), findsOneWidget);
+
+      // Clear search input -> all players are visible again
+      final closeIcon = find.byIcon(Icons.close);
+      expect(closeIcon, findsOneWidget);
+      await tester.tap(closeIcon);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PlayerTile), findsNWidgets(5));
+      expect(find.text('Alice Smith'), findsOneWidget);
+      expect(find.text('Bob Jones'), findsNWidgets(2));
+      expect(find.text('Charlie Brown'), findsOneWidget);
+      expect(find.text('Diana Prince'), findsOneWidget);
     });
   });
 }
