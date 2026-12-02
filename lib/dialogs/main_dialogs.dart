@@ -136,6 +136,7 @@ void showExportDialog(BuildContext context, List<Tournament> tournaments) {
     context,
     title: 'Export Tournaments',
     titleIcon: exportIcon,
+    mainActionEnabled: tournaments.isNotEmpty,
     child: (ctx, setDialogState, toggleMainAction) => Column(
       mainAxisAlignment: .center,
       mainAxisSize: .min,
@@ -162,19 +163,19 @@ void showExportDialog(BuildContext context, List<Tournament> tournaments) {
               onChanged: (val) {
                 setDialogState(() {
                   selected[index] = val!;
-                  toggleMainAction(selected.contains(true));
+                  toggleMainAction(
+                    selected.contains(true),
+                    'Export Selected: ${selected.where((s) => s).length} / ${tournaments.length}',
+                  );
                 });
               },
             );
           }).toList(),
         ),
-        InputTitle(
-          'Selected: ${selected.where((s) => s).length} / ${tournaments.length}',
-        ),
       ],
     ),
     mainAction: DialogAction(
-      title: 'Export Selected',
+      title: 'Export Selected (${tournaments.length} / ${tournaments.length})',
       onPressed: selected.where((s) => s).isEmpty
           ? null
           : (_) async {
