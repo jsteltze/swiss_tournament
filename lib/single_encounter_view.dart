@@ -1,6 +1,7 @@
 import 'package:js_flutter/components/badge.dart';
 import 'package:js_flutter/components/info_panel.dart';
 import 'package:js_flutter/components/input_title.dart';
+import 'package:js_flutter/icons.dart';
 import 'package:js_flutter/utils/dialog_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:swiss_tournament/components/player_tile.dart';
@@ -595,6 +596,21 @@ class SingleEncounterView extends StatelessWidget {
           updateParent();
         },
       ),
+      secondaryActions: round.finishedAt == null && encounter.result != ''
+          ? [
+              DialogAction(
+                title: 'Delete',
+                icon: deleteIcon,
+                isDestructive: true,
+                onPressed: (_) {
+                  Navigator.of(context).pop(1);
+                  encounter.result = '';
+                  tournament.update();
+                  updateParent();
+                },
+              ),
+            ]
+          : null,
     );
   }
 }
