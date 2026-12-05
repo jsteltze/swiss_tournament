@@ -4,6 +4,7 @@ import 'package:js_flutter/components/input_title.dart';
 import 'package:js_flutter/utils/dialog_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:swiss_tournament/components/player_tile.dart';
+import 'package:swiss_tournament/components/result_tile.dart';
 import 'package:swiss_tournament/data/encounter.dart';
 import 'package:swiss_tournament/data/tournament.dart';
 
@@ -78,36 +79,7 @@ class SingleEncounterView extends StatelessWidget {
                     index: encounter.playerIdW,
                   ),
                 ),
-                Container(
-                  width: MediaQuery.of(context).textScaler.scale(50.0),
-                  height: MediaQuery.of(context).textScaler.scale(50.0),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.all(
-                      Radius.circular(
-                        MediaQuery.of(context).textScaler.scale(50.0),
-                      ),
-                    ),
-                    color: encounter.result.isEmpty
-                        ? Colors.transparent
-                        : Theme.of(context).focusColor,
-                  ),
-
-                  child: Center(
-                    child: Text(
-                      encounter.result.isEmpty
-                          ? 'vs'
-                          : encounter.result.replaceAll('0.5', '\u{00BD}'),
-                      style: TextStyle(
-                        fontSize: Theme.of(context)
-                            .textTheme
-                            .bodyLarge!
-                            .fontSize,
-                        color: Theme.of(context).colorScheme.primary,
-                        fontWeight: .bold,
-                      ),
-                    ),
-                  ),
-                ),
+                ResultTile(result: encounter.result),
                 Expanded(
                   child: PlayerTile(
                     player: playerB,
