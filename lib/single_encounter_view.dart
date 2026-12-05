@@ -1,6 +1,7 @@
 import 'package:js_flutter/components/badge.dart';
 import 'package:js_flutter/components/info_panel.dart';
 import 'package:js_flutter/components/input_title.dart';
+import 'package:js_flutter/components/warning.dart';
 import 'package:js_flutter/icons.dart';
 import 'package:js_flutter/utils/dialog_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,17 +12,16 @@ import 'package:swiss_tournament/data/tournament.dart';
 
 import 'data/player.dart';
 import 'data/player_ratings.dart';
-import 'data/round.dart';
 
 class SingleEncounterView extends StatelessWidget {
-  final Round round;
+  final int roundIndex;
   final Encounter encounter;
   final Tournament tournament;
   final VoidCallback updateParent;
 
   const SingleEncounterView({
     super.key,
-    required this.round,
+    required this.roundIndex,
     required this.encounter,
     required this.tournament,
     required this.updateParent,
@@ -29,7 +29,7 @@ class SingleEncounterView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final index = round.encounters.indexOf(encounter);
+    final index = tournament.rounds[roundIndex].encounters.indexOf(encounter);
     final playerW = encounter.playerIdW < 0
         ? Player.bye
         : tournament.players[encounter.playerIdW];
@@ -39,12 +39,12 @@ class SingleEncounterView extends StatelessWidget {
     var pointsW = PlayerRatings.getPoints(
       tournament.rounds,
       encounter.playerIdW,
-      tournament.rounds.indexOf(round),
+      roundIndex,
     );
     var pointsB = PlayerRatings.getPoints(
       tournament.rounds,
       encounter.playerIdB,
-      tournament.rounds.indexOf(round),
+      roundIndex,
     );
 
     return Card(
@@ -580,6 +580,10 @@ class SingleEncounterView extends StatelessWidget {
               ],
             ),
           ),
+          if (roundIndex < tournament.rounds.length - 1)
+            Warning(
+              'Changing the results of past rounds is possible but should be handled with care.\nA different result would have probably lead to a different pairing of the subsequent round.',
+            ),
         ],
       ),
       mainActionEnabled: false,
@@ -596,7 +600,8 @@ class SingleEncounterView extends StatelessWidget {
           updateParent();
         },
       ),
-      secondaryActions: round.finishedAt == null && encounter.result != ''
+      secondaryActions:
+          tournament.rounds.length == roundIndex + 1 && encounter.result != ''
           ? [
               DialogAction(
                 title: 'Delete',
