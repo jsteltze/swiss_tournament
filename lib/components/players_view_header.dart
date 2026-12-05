@@ -43,6 +43,7 @@ class PlayersViewHeader extends StatelessWidget {
       headerWidgets: [
         MyBadge(tournament.players.length.toString(), variant: .primary),
       ],
+      childrenPadding: .symmetric(horizontal: 15),
       extensionWidgets: [
         if (tournament.isFinished())
           InfoPanel(
@@ -51,76 +52,65 @@ class PlayersViewHeader extends StatelessWidget {
         Row(
           mainAxisAlignment: .spaceBetween,
           children: [
-            Padding(
-              padding: .symmetric(horizontal: 15),
-              child: FilterChip(
-                label: Text(
-                  'active (${tournament.players.where((p) => p.leftAt == null).length})',
-                ),
-                selected: filter,
-                onSelected: filterCallback,
+            FilterChip(
+              label: Text(
+                'active (${tournament.players.where((p) => p.leftAt == null).length})',
               ),
+              selected: filter,
+              onSelected: filterCallback,
             ),
             if (playersWithRating > 1)
-              Padding(
-                padding: .symmetric(horizontal: 15),
-                child: OutlinedButton(
-                  onPressed: () =>
-                      openRatingDistributionDialog(tournament, context),
-                  child: Column(
-                    crossAxisAlignment: .end,
-                    children: [
-                      Text(
-                        'Average rating:',
-                        style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                          color: Theme.of(context).colorScheme.tertiary,
-                        ),
+              OutlinedButton(
+                onPressed: () =>
+                    openRatingDistributionDialog(tournament, context),
+                child: Column(
+                  crossAxisAlignment: .end,
+                  children: [
+                    Text(
+                      'Average rating:',
+                      style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                        color: Theme.of(context).colorScheme.tertiary,
                       ),
-                      MyBadge(
-                        '',
-                        variant: .tertiary,
-                        child: Stack(
-                          alignment: .centerLeft,
-                          children: [
-                            Text(
-                              'o',
-                              style: Theme.of(context).textTheme.titleMedium!
-                                  .copyWith(
-                                    fontFamily: 'RobotoMono',
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .tertiary,
-                                  ),
-                            ),
-                            Text(
-                              '/',
-                              style: Theme.of(context).textTheme.titleMedium!
-                                  .copyWith(
-                                    fontFamily: 'RobotoMono',
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .tertiary,
-                                  ),
-                            ),
-                            Text(
-                              '     ${averageRating.toStringAsFixed(0)}',
-                              style: Theme.of(context).textTheme.titleSmall!
-                                  .copyWith(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .tertiary,
-                                  ),
-                            ),
-                          ],
-                        ),
+                    ),
+                    MyBadge(
+                      '',
+                      variant: .tertiary,
+                      child: Stack(
+                        alignment: .centerLeft,
+                        children: [
+                          Text(
+                            'o',
+                            style: Theme.of(context).textTheme.titleMedium!
+                                .copyWith(
+                                  fontFamily: 'RobotoMono',
+                                  color: Theme.of(context).colorScheme.tertiary,
+                                ),
+                          ),
+                          Text(
+                            '/',
+                            style: Theme.of(context).textTheme.titleMedium!
+                                .copyWith(
+                                  fontFamily: 'RobotoMono',
+                                  color: Theme.of(context).colorScheme.tertiary,
+                                ),
+                          ),
+                          Text(
+                            '     ${averageRating.toStringAsFixed(0)}',
+                            style: Theme.of(context).textTheme.titleSmall!
+                                .copyWith(
+                                  color: Theme.of(context).colorScheme.tertiary,
+                                ),
+                          ),
+                        ],
                       ),
-                      SizedBox(height: 2),
-                    ],
-                  ),
+                    ),
+                    SizedBox(height: 2),
+                  ],
                 ),
               ),
           ],
         ),
+        SizedBox(height: 4),
       ],
     );
   }

@@ -204,12 +204,19 @@ class RankingView extends StatelessWidget {
               '${lastRoundFinished ? 'after' : 'currently running'} round $lastRoundNum',
             ),
           ],
-
+          childrenPadding: .symmetric(horizontal: 15),
           extensionWidgets: [
-            IconButton(
-              icon: const Icon(Icons.settings),
-              onPressed: () => _showSettingsDialog(context, ratings),
-              color: Theme.of(context).colorScheme.primary,
+            Row(
+              mainAxisSize: .max,
+              mainAxisAlignment: .end,
+              children: [
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.settings),
+                  onPressed: () => _showSettingsDialog(context, ratings),
+                  //color: Theme.of(context).colorScheme.primary,
+                  label: Text('Options'),
+                ),
+              ],
             ),
           ],
         ),
