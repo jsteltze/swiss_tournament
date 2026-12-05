@@ -30,8 +30,38 @@ class EncountersView extends StatefulWidget {
   State<EncountersView> createState() => _EncountersViewState();
 }
 
-class _EncountersViewState extends State<EncountersView> {
+class _EncountersViewState extends State<EncountersView>
+    with TickerProviderStateMixin {
   bool _filterOpen = false;
+  late AnimationController _controller;
+  late Animation<double> _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 500),
+      vsync: this,
+    )..forward();
+    _animation = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.fastLinearToSlowEaseIn,
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _toggleContainer() {
+    if (_animation.status != AnimationStatus.completed) {
+      _controller.forward();
+    } else {
+      _controller.animateBack(0, duration: Duration(milliseconds: 500));
+    }
+  }
 
   Future<void> _exportRound() async {
     final round = widget.tournament.rounds[widget.roundIndex];
@@ -85,31 +115,29 @@ class _EncountersViewState extends State<EncountersView> {
           onChanged: (checked) => {
             setState(() {
               _filterOpen = checked!;
+              _toggleContainer();
             }),
           },
         ),
         ...encounters
             //.where((e) => _filterOpen ? e.result == "" : true)
             .map(
-              (encounter) => SizedBox(
-                height: _filterOpen && encounter.result.isNotEmpty ? 0.0 : null,
-                child: SingleEncounterView(
-                  key: ValueKey(
-                    '${encounter.playerIdW}-${encounter.playerIdB}',
-                  ),
-                  roundIndex: widget.roundIndex,
-                  encounter: encounter,
-                  tournament: widget.tournament,
-                  updateParent: _update,
-                ),
+              (encounter) => SingleEncounterView(
+                key: ValueKey('${encounter.playerIdW}-${encounter.playerIdB}'),
+                roundIndex: widget.roundIndex,
+                encounter: encounter,
+                tournament: widget.tournament,
+                updateParent: _update,
               ),
             )
             .map(
-              (card) => AnimatedSize(
-                duration: Duration(milliseconds: 300),
-                //axisAlignment: _filterOpen ? -1 : 1,
-                child: card,
-              ),
+              (card) => card.encounter.result.isEmpty
+                  ? card
+                  : SizeTransition(
+                      sizeFactor: _animation,
+                      axis: Axis.vertical,
+                      child: card,
+                    ),
             ),
         if (_filterOpen && encounters.every((e) => e.result.isNotEmpty))
           NoDataTile(text: 'All games are finished', icon: Icons.check),
