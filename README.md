@@ -40,5 +40,4 @@ This project is a Flutter application written in Dart.
 - Beispiel Tournaments.json einchecken
 - Android 16 mit edge-to-edge skin testen
 - Zahlen direkt als Toggle Button
-- Hint: Number of Rounds can be changed later
 - Alles durchspielen am AGM Turnier
