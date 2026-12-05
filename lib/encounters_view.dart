@@ -1,5 +1,6 @@
 import 'package:duration/duration.dart';
 import 'package:js_flutter/components/info_table_row.dart';
+import 'package:js_flutter/components/no_data_tile.dart';
 import 'package:js_flutter/components/popup_menu.dart';
 import 'package:js_flutter/icons.dart';
 import 'package:js_flutter/utils/datetimex.dart';
@@ -96,7 +97,7 @@ class _EncountersViewState extends State<EncountersView> {
                   key: ValueKey(
                     '${encounter.playerIdW}-${encounter.playerIdB}',
                   ),
-                  round: round,
+                  roundIndex: widget.roundIndex,
                   encounter: encounter,
                   tournament: widget.tournament,
                   updateParent: _update,
@@ -110,6 +111,8 @@ class _EncountersViewState extends State<EncountersView> {
                 child: card,
               ),
             ),
+        if (_filterOpen && encounters.every((e) => e.result.isNotEmpty))
+          NoDataTile(text: 'All games are finished', icon: Icons.check),
         const SizedBox(height: 10),
         Table(
           columnWidths: const <int, TableColumnWidth>{
