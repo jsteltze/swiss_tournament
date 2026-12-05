@@ -88,13 +88,26 @@ class _EncountersViewState extends State<EncountersView> {
           },
         ),
         ...encounters
-            .where((e) => _filterOpen ? e.result == "" : true)
+            //.where((e) => _filterOpen ? e.result == "" : true)
             .map(
-              (encounter) => SingleEncounterView(
-                round: round,
-                encounter: encounter,
-                tournament: widget.tournament,
-                updateParent: _update,
+              (encounter) => SizedBox(
+                height: _filterOpen && encounter.result.isNotEmpty ? 0.0 : null,
+                child: SingleEncounterView(
+                  key: ValueKey(
+                    '${encounter.playerIdW}-${encounter.playerIdB}',
+                  ),
+                  round: round,
+                  encounter: encounter,
+                  tournament: widget.tournament,
+                  updateParent: _update,
+                ),
+              ),
+            )
+            .map(
+              (card) => AnimatedSize(
+                duration: Duration(milliseconds: 300),
+                //axisAlignment: _filterOpen ? -1 : 1,
+                child: card,
               ),
             ),
         const SizedBox(height: 10),

@@ -42,5 +42,3 @@ This project is a Flutter application written in Dart.
 - Zahlen direkt als Toggle Button
 - Hint: Number of Rounds can be changed later
 - Alles durchspielen am AGM Turnier
-- Encounter Liste auch als Animierte Liste
-- schicke Animation wenn Ergebnis eingetragen wird
