@@ -69,6 +69,8 @@ class _PlayersViewState extends State<PlayersView> {
           : null,
     );
 
+    final bool isReadOnly = widget.tournament.isFinished();
+
     return widget.tournament.players.isEmpty
         ? NoDataTile(text: 'No players added yet.', icon: Icons.people)
         : Column(
@@ -99,24 +101,26 @@ class _PlayersViewState extends State<PlayersView> {
                           ],
                         )
                       : null,
-                  onDismissedPrimary: DismissAction(
-                    title: 'delete',
-                    icon: deleteIcon,
-                    isDestructive: true,
-                    onDismissed: (_) => {},
-                    confirmDismiss: (p) => confirmDeletePlayer(
-                      context,
-                      widget.tournament,
-                      p,
-                      widget.onPlayersChanged,
-                    ),
-                  ),
+                  onDismissedPrimary: widget.tournament.rounds.isEmpty
+                      ? DismissAction(
+                          title: 'delete',
+                          icon: deleteIcon,
+                          isDestructive: true,
+                          onDismissed: (_) => {},
+                          confirmDismiss: (p) => confirmDeletePlayer(
+                            context,
+                            widget.tournament,
+                            p,
+                            widget.onPlayersChanged,
+                          ),
+                        )
+                      : null,
                   itemBuilder: (player) {
                     final popupItems = [
                       DialogAction(
                         title: 'Edit',
                         icon: editIcon,
-                        onPressed: widget.tournament.isFinished()
+                        onPressed: isReadOnly
                             ? null
                             : (_) => showEditPlayerDialog(
                                 context,
@@ -129,7 +133,7 @@ class _PlayersViewState extends State<PlayersView> {
                         DialogAction(
                           title: 'Withdraw',
                           icon: Icons.person_off,
-                          onPressed: widget.tournament.isFinished()
+                          onPressed: isReadOnly
                               ? null
                               : (_) => confirmDisablePlayer(
                                   context,
@@ -142,7 +146,7 @@ class _PlayersViewState extends State<PlayersView> {
                         DialogAction(
                           title: 'Re-enable',
                           icon: Icons.person,
-                          onPressed: widget.tournament.isFinished()
+                          onPressed: isReadOnly
                               ? null
                               : (_) => confirmReenablePlayer(
                                   context,
