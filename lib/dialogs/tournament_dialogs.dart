@@ -84,6 +84,14 @@ void showEditTournamentDialog(
               "The tournament has started and is currently on round ${tournament!.rounds.length}. Thus the number of rounds cannot be changed to a value smaller than ${tournament!.rounds.length}!",
             ),
           ],
+          if (tournament == null) ...[
+            const SizedBox(height: 20.0),
+            Description(
+              "Hint: Create a new Swiss tournament. Both, the name and the number of rounds can still be edited later.",
+              isExpandable: true,
+              expandChars: 19,
+            ),
+          ],
         ],
       ),
     ),
