@@ -299,7 +299,9 @@ class _RoundsViewState extends State<RoundsView> {
       titleIcon: deleteIcon,
       child: (ctx, setDialogState, toggleMainAction) =>
           roundIndex == widget.tournament.rounds.length - 1
-          ? Text('Are you sure you want to delete round ${roundIndex + 1}?')
+          ? Text(
+              'Are you sure you want to delete round ${roundIndex + 1}?\nAll entered results will be lost.',
+            )
           : Warning('Only the last round can be deleted!'),
       mainAction: DialogAction(
         title: 'Delete',
