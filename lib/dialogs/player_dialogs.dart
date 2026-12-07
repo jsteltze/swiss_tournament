@@ -14,7 +14,7 @@ import 'package:js_flutter/icons.dart';
 import 'package:js_flutter/utils/dialog_utils.dart';
 import 'package:js_flutter/utils/logger.dart';
 import 'package:js_flutter/utils/snackbar_utils.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Title;
 import 'package:swiss_tournament/components/tournament_card.dart';
 import 'package:swiss_tournament/data/tournament.dart';
 import 'package:swiss_tournament/data/tournament_storage.dart';
@@ -22,6 +22,7 @@ import 'package:swiss_tournament/data/tournament_storage.dart';
 import '../data/encounter.dart';
 import '../data/player.dart';
 import '../data/player_ratings.dart';
+import '../data/fide_titles.dart';
 
 void showPlayerDetailsDialog(
   BuildContext context,
@@ -44,6 +45,7 @@ void showPlayerDetailsDialog(
       .toList();
   PlayerRatings.calculateRanks(ratings, tournament);
   final r = ratings.firstWhere((r) => r.playerId == index);
+  final Title? title = Title.getByName(r.player.name);
 
   openDialog(
     context,
@@ -154,6 +156,8 @@ void showPlayerDetailsDialog(
               'Rating: ',
               r.player.rating > 0 ? r.player.rating.toString() : 'N/A',
             ).build(context),
+            if (title != null)
+              InfoRow('FIDE-Title: ', title.longName).build(context),
             InfoRow(
               'Performance: ',
               '',
