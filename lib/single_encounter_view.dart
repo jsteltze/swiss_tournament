@@ -4,12 +4,13 @@ import 'package:js_flutter/components/input_title.dart';
 import 'package:js_flutter/components/warning.dart';
 import 'package:js_flutter/icons.dart';
 import 'package:js_flutter/utils/dialog_utils.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Title;
 import 'package:swiss_tournament/components/player_tile.dart';
 import 'package:swiss_tournament/components/result_tile.dart';
 import 'package:swiss_tournament/data/encounter.dart';
 import 'package:swiss_tournament/data/tournament.dart';
 
+import 'data/fide_titles.dart';
 import 'data/player.dart';
 import 'data/player_ratings.dart';
 
@@ -129,6 +130,17 @@ class SingleEncounterView extends StatelessWidget {
         .map((p) => p == encounter.result)
         .toList();
 
+    String playerNameW = tournament.players[encounter.playerIdW].name;
+    String playerNameB = tournament.players[encounter.playerIdB].name;
+    Title? titleW = Title.getByName(playerNameW);
+    Title? titleB = Title.getByName(playerNameB);
+    if (titleW != null) {
+      playerNameW = playerNameW.substring(titleW.shortName.length + 1);
+    }
+    if (titleB != null) {
+      playerNameB = playerNameB.substring(titleB.shortName.length + 1);
+    }
+
     openDialog(
       context,
       titleIcon: Icons.safety_divider,
@@ -167,8 +179,10 @@ class SingleEncounterView extends StatelessWidget {
                           crossAxisAlignment: .start,
                           mainAxisAlignment: .center,
                           children: [
+                            if (titleW != null)
+                              MyBadge(titleW.shortName, variant: .secondary),
                             Text(
-                              tournament.players[encounter.playerIdW].name,
+                              playerNameW,
                               textAlign: .start,
                               style: Theme.of(context).textTheme.titleLarge,
                             ),
@@ -206,8 +220,10 @@ class SingleEncounterView extends StatelessWidget {
                           crossAxisAlignment: .end,
                           mainAxisAlignment: .center,
                           children: [
+                            if (titleB != null)
+                              MyBadge(titleB.shortName, variant: .secondary),
                             Text(
-                              tournament.players[encounter.playerIdB].name,
+                              playerNameB,
                               textAlign: .end,
                               style: Theme.of(context).textTheme.titleLarge,
                             ),
