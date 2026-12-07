@@ -9,7 +9,7 @@ class ResultTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FlipAnimation(
     child: Container(
-      key: ValueKey(result),
+      key: ValueKey(result.isEmpty ? 'vs' : result),
       width: MediaQuery.of(context).textScaler.scale(50.0),
       height: MediaQuery.of(context).textScaler.scale(50.0),
       decoration: BoxDecoration(

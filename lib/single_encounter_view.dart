@@ -49,6 +49,7 @@ class SingleEncounterView extends StatelessWidget {
     );
 
     return Card(
+      key: ValueKey('${encounter.playerIdW}-${encounter.playerIdB}-card'),
       elevation: 2,
       surfaceTintColor: encounter.result.isNotEmpty
           ? Theme.of(context).colorScheme.primary.withAlpha(20)
@@ -81,7 +82,12 @@ class SingleEncounterView extends StatelessWidget {
                     index: encounter.playerIdW,
                   ),
                 ),
-                ResultTile(result: encounter.result),
+                ResultTile(
+                  result: encounter.result,
+                  key: ValueKey(
+                    '${encounter.playerIdW}-${encounter.playerIdB}-res',
+                  ),
+                ),
                 Expanded(
                   child: PlayerTile(
                     player: playerB,

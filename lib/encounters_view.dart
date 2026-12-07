@@ -34,17 +34,27 @@ class _EncountersViewState extends State<EncountersView>
     with TickerProviderStateMixin {
   bool _filterOpen = false;
   late AnimationController _controller;
+  late AnimationController _controllerNone;
   late Animation<double> _animation;
+  late Animation<double> _animationNone;
 
   @override
   void initState() {
     super.initState();
+    _controllerNone = AnimationController(
+      duration: const Duration(),
+      vsync: this,
+    )..forward();
     _controller = AnimationController(
       duration: const Duration(milliseconds: 500),
       vsync: this,
     )..forward();
     _animation = CurvedAnimation(
       parent: _controller,
+      curve: Curves.fastLinearToSlowEaseIn,
+    );
+    _animationNone = CurvedAnimation(
+      parent: _controllerNone,
       curve: Curves.fastLinearToSlowEaseIn,
     );
   }
@@ -59,7 +69,11 @@ class _EncountersViewState extends State<EncountersView>
     if (_animation.status != AnimationStatus.completed) {
       _controller.forward();
     } else {
-      _controller.animateBack(0, duration: Duration(milliseconds: 500));
+      _controller.animateBack(
+        0,
+        duration: Duration(milliseconds: 500),
+        curve: Curves.fastOutSlowIn,
+      );
     }
   }
 
@@ -131,13 +145,13 @@ class _EncountersViewState extends State<EncountersView>
               ),
             )
             .map(
-              (card) => card.encounter.result.isEmpty
-                  ? card
-                  : SizeTransition(
-                      sizeFactor: _animation,
-                      axis: Axis.vertical,
-                      child: card,
-                    ),
+              (card) => SizeTransition(
+                sizeFactor: card.encounter.result.isEmpty
+                    ? _animationNone
+                    : _animation,
+                axis: Axis.vertical,
+                child: card,
+              ),
             ),
         if (_filterOpen && encounters.every((e) => e.result.isNotEmpty))
           NoDataTile(text: 'All games are finished', icon: Icons.check),
