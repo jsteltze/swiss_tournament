@@ -9,6 +9,9 @@ import '../data/round.dart';
 import '../data/tiebreak.dart';
 import '../data/tournament.dart';
 
+String toHtmlTitle(Tournament tournament) =>
+    '<span style="font-size: larger; padding-bottom: 10px; display: block;font-weight: bold;">${tournament.title}</span>';
+
 String toHtmlRound(Tournament tournament, Round r, BuildContext? ctx) {
   var html =
       '<tr><th>Table</th><th class="secondary" style="text-align: right;">#</th><th>White</th><th class="secondary" style="text-align: right;">Score</th><th></th><th class="secondary" style="text-align: right;">#</th><th>Black</th><th class="secondary" style="text-align: right;">Score</th><th>Result</th></tr></thead><tbody>';
@@ -34,7 +37,12 @@ String toHtmlRound(Tournament tournament, Round r, BuildContext? ctx) {
     html +=
         '<tr><td class="highlighted">${i + 1}</td><td class="secondary" style="text-align: right;">${r.encounters[i].playerIdW == -1 ? '' : r.encounters[i].playerIdW + 1}</td><td>$nameW</td><td class="secondary" style="text-align: right;">${r.encounters[i].playerIdW == -1 ? '' : '(${pointsW.toStringAsFixed(1)})'}</td><td class="highlighted">-</td><td class="secondary" style="text-align: right;">${r.encounters[i].playerIdB == -1 ? '' : r.encounters[i].playerIdB + 1}</td><td>$nameB</td><td class="secondary" style="text-align: right;">${r.encounters[i].playerIdB == -1 ? '' : '(${pointsB.toStringAsFixed(1)})'}</td><td class="highlighted" style="text-align: center; font-weight: bold;">${r.encounters[i].result.replaceAll('0.5', '\u{00BD}')}</td></tr>';
   }
-  return _toHtml(html, "Pairings Round ${roundNum + 1}", 9, ctx);
+  return _toHtml(
+    html,
+    '${toHtmlTitle(tournament)}- Round ${roundNum + 1} -',
+    9,
+    ctx,
+  );
 }
 
 String toHtmlRanking(
@@ -62,7 +70,12 @@ String toHtmlRanking(
     html +=
         '<tr><td class="highlighted" style="text-align: right;">${r.rank}</td><td class="highlighted" style="font-weight: bold; text-align: right;">${r.player.name}</td><td class="secondary" style="text-align: right;">${r.playerId + 1}</td><td class="secondary" style="text-align: right;">${r.player.rating == 0 ? 'N/A' : r.player.rating.toString()}</td><td style="text-align: right; white-space: nowrap;">$performanceArrow ${r.performance.toString()}</td><td class="secondary" style="text-align: right;">${(r.wins! + r.losses! + r.draws!).toString()}</td><td class="secondary" style="text-align: right;">${r.wins}/${r.draws}/${r.losses}</td><td class="highlighted" style="text-align: right; font-weight: bold;">${r.points!.toStringAsFixed(1)}</td><td style="text-align: right;">${tournament.settings.tb1.formatScore(r.tiebreak1!)}</td>${tournament.settings.tb2 != Tiebreak.no ? '<td style="text-align: right;">${tournament.settings.tb2.formatScore(r.tiebreak2!)}</td>' : ''}</tr>';
   }
-  return _toHtml(html, "Ranking after Round $roundNum", 10, ctx);
+  return _toHtml(
+    html,
+    '${toHtmlTitle(tournament)}- Ranking (after Round $roundNum) -',
+    10,
+    ctx,
+  );
 }
 
 String _toHtml(String innerHtml, String title, int cols, BuildContext? ctx) {

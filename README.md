@@ -28,16 +28,21 @@ This project is a Flutter application written in Dart.
 
 ### TODOs:
 
+#### Small improvements/fixes
+
 - Datumsformatierung nach Locale
 - Testabdeckung checken
 - Testen: größere Schriftart vom device 
 - minimum Players: 4
 - minimum Rounds: 2
-- Turniertyp Roundrobin
 - Screenshots im Playstore aktualisieren
 - eigener splash screen
 - Veröffentlichen auf fdroid
 - Beispiel Tournaments.json einchecken
-- Android 16 mit edge-to-edge skin testen
 - Zahlen direkt als Toggle Button
 - Alles durchspielen am AGM Turnier
+
+#### Big Changes
+
+- Option mit Punkte für missed rounds
+- Turniertyp Roundrobin
