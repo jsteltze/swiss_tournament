@@ -10,7 +10,6 @@ import 'package:swiss_tournament/components/result_tile.dart';
 import 'package:swiss_tournament/data/encounter.dart';
 import 'package:swiss_tournament/data/tournament.dart';
 
-import 'data/fide_titles.dart';
 import 'data/player.dart';
 import 'data/player_ratings.dart';
 
@@ -138,14 +137,6 @@ class SingleEncounterView extends StatelessWidget {
 
     String playerNameW = tournament.players[encounter.playerIdW].name;
     String playerNameB = tournament.players[encounter.playerIdB].name;
-    Title? titleW = Title.getByName(playerNameW);
-    Title? titleB = Title.getByName(playerNameB);
-    if (titleW != null) {
-      playerNameW = playerNameW.substring(titleW.shortName.length + 1);
-    }
-    if (titleB != null) {
-      playerNameB = playerNameB.substring(titleB.shortName.length + 1);
-    }
 
     openDialog(
       context,
@@ -185,11 +176,8 @@ class SingleEncounterView extends StatelessWidget {
                           crossAxisAlignment: .start,
                           mainAxisAlignment: .center,
                           children: [
-                            if (titleW != null)
-                              MyBadge(titleW.shortName, variant: .secondary),
-                            Text(
+                            PlayerTile.getTitledPlayerName(
                               playerNameW,
-                              textAlign: .start,
                               style: Theme.of(context).textTheme.titleLarge,
                             ),
                             MyBadge(
@@ -226,11 +214,9 @@ class SingleEncounterView extends StatelessWidget {
                           crossAxisAlignment: .end,
                           mainAxisAlignment: .center,
                           children: [
-                            if (titleB != null)
-                              MyBadge(titleB.shortName, variant: .secondary),
-                            Text(
+                            PlayerTile.getTitledPlayerName(
                               playerNameB,
-                              textAlign: .end,
+                              align: .end,
                               style: Theme.of(context).textTheme.titleLarge,
                             ),
                             MyBadge(

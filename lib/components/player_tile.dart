@@ -35,27 +35,10 @@ class PlayerTile extends StatelessWidget {
         fontStyle: FontStyle.italic,
       );
     }
-    String playerName = player.name;
-    Title? playerTitle = Title.getByName(playerName);
-    if (playerTitle != null) {
-      playerName = playerName.substring(playerTitle.shortName.length + 1);
-    }
 
     return ListTile(
       onTap: onTap,
-      title: Wrap(
-        spacing: 5,
-        children: [
-          if (playerTitle != null)
-            MyBadge(variant: .secondary, playerTitle.shortName),
-          Text(
-            playerName,
-            style: style,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
+      title: getTitledPlayerName(player.name, style: style),
       subtitle: index < 0
           ? Text(index == -1 ? '(automatic)' : '(requested)')
           : Wrap(
@@ -81,6 +64,35 @@ class PlayerTile extends StatelessWidget {
       leading: alignLeft && index >= 0 ? PlayerIcon(points: points) : null,
       trailing:
           popup ?? (alignLeft || index < 0 ? null : PlayerIcon(points: points)),
+    );
+  }
+
+  static Text getTitledPlayerName(
+    String name, {
+    TextStyle? style,
+    TextAlign? align,
+  }) {
+    Title? playerTitle = Title.getByName(name);
+    if (playerTitle != null) {
+      name = name.substring(playerTitle.shortName.length + 1);
+    }
+
+    return Text.rich(
+      TextSpan(
+        style: style,
+        children: [
+          if (playerTitle != null)
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Padding(
+                padding: .only(right: 5.0), // Abstand zum Text
+                child: MyBadge(variant: .secondary, playerTitle.shortName),
+              ),
+            ),
+          TextSpan(text: name, style: style),
+        ],
+      ),
+      textAlign: align,
     );
   }
 }
