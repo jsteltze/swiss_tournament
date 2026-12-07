@@ -475,6 +475,7 @@ void tournamentTests() {
         rounds: '7',
       );
       await tester.back();
+      await tester.pumpAndSettle();
 
       // Verify both tournaments appear on the main page list
       expect(find.text('Export Test Tournament A'), findsOneWidget);
@@ -599,6 +600,214 @@ void tournamentTests() {
         parsedTournaments = [Tournament.fromJson(decoded)];
       }
       expect(parsedTournaments.length, 1);
+    });
+
+    testWidgets('Export single tournament by long-press on tournament card', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(JsFlutterApp(ChessTournamentApp()));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      // Long-press on a tournament card on the main screen
+      final tournamentCard = find.text('Autumn Chess Cup 2025').first;
+      expect(tournamentCard, findsOneWidget);
+      await tester.longPress(tournamentCard);
+      await tester.pumpAndSettle();
+
+      // Tap 'Export' option in the long-press popup menu
+      final exportOption = find.text('Export');
+      expect(exportOption, findsOneWidget);
+      await tester.tap(exportOption);
+      await tester.pumpAndSettle();
+
+      // Verify 'Export Tournament' dialog opens
+      expect(find.text('Export Tournament'), findsOneWidget);
+
+      final filename = DateTime.now().millisecondsSinceEpoch.toString();
+      final filenameField = find.byType(TextField);
+      expect(filenameField, findsOneWidget);
+      await tester.enterText(filenameField, filename);
+      await tester.pump();
+
+      // Tap 'Export' button in the dialog
+      await tester.clickButton('Export', 3000);
+
+      // Check success snackbar
+      await tester.checkSnackbar('"$filename.json" exported to Downloads');
+
+      // Verify the exported file exists in Downloads directory
+      final File exportedFile = File(
+        '/storage/emulated/0/Download/$filename.json',
+      );
+      expect(exportedFile.existsSync(), isTrue);
+
+      // Verify file content contains the single tournament data
+      final String fileContent = await exportedFile.readAsString();
+      expect(fileContent, contains('Autumn Chess Cup 2025'));
+
+      final dynamic decoded = jsonDecode(fileContent);
+      List<Tournament> parsedTournaments = [];
+      if (decoded is List) {
+        parsedTournaments = decoded
+            .map((json) => Tournament.fromJson(json))
+            .toList();
+      } else if (decoded is Map<String, dynamic>) {
+        parsedTournaments = [Tournament.fromJson(decoded)];
+      }
+      expect(parsedTournaments.length, 1);
+      expect(parsedTournaments.first.title, 'Autumn Chess Cup 2025');
+    });
+
+    testWidgets(
+      'Export single tournament from details page via three-dot menu',
+      (WidgetTester tester) async {
+        // Launch directly into TournamentDetailsPage
+        await tester.pumpWidget(
+          JsFlutterApp(
+            TournamentDetailsPage(
+              tournament: tournament,
+              storage: TournamentDB(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Verify initial title in AppBar
+        expect(find.text('Grandmasters Championship'), findsOneWidget);
+
+        // Open three-dot popup menu in AppBar
+        final menuButton = find.byType(PopupMenuButton<String>);
+        expect(menuButton, findsWidgets);
+        await tester.tap(menuButton.last);
+        await tester.pumpAndSettle();
+
+        // Tap 'Export' option in popup menu
+        final exportOption = find.text('Export');
+        expect(exportOption, findsOneWidget);
+        await tester.tap(exportOption);
+        await tester.pumpAndSettle();
+
+        // Verify 'Export Tournament' dialog opens
+        expect(find.text('Export Tournament'), findsOneWidget);
+
+        final filename = DateTime.now().millisecondsSinceEpoch.toString();
+        final filenameField = find.byType(TextField);
+        expect(filenameField, findsNWidgets(2));
+        await tester.enterText(filenameField.last, filename);
+        await tester.pump();
+
+        // Tap 'Export' button in the dialog
+        await tester.clickButton('Export', 3000);
+
+        // Check success snackbar
+        await tester.checkSnackbar('"$filename.json" exported to Downloads');
+
+        // Verify the exported file exists in Downloads directory
+        final File exportedFile = File(
+          '/storage/emulated/0/Download/$filename.json',
+        );
+        expect(exportedFile.existsSync(), isTrue);
+
+        // Verify file content contains the tournament data
+        final String fileContent = await exportedFile.readAsString();
+        expect(fileContent, contains('Grandmasters Championship'));
+
+        final dynamic decoded = jsonDecode(fileContent);
+        List<Tournament> parsedTournaments = [];
+        if (decoded is List) {
+          parsedTournaments = decoded
+              .map((json) => Tournament.fromJson(json))
+              .toList();
+        } else if (decoded is Map<String, dynamic>) {
+          parsedTournaments = [Tournament.fromJson(decoded)];
+        }
+        expect(parsedTournaments.length, 1);
+        expect(parsedTournaments.first.title, 'Grandmasters Championship');
+      },
+    );
+  });
+
+  group('Duplicate Tournament Tests', () {
+    testWidgets(
+      'Duplicate tournament (full) in the main screen by long-press',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(JsFlutterApp(ChessTournamentApp()));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+
+        // Long-press on a tournament card on the main screen
+        final tournamentCard = find.text('Autumn Chess Cup 2025').first;
+        expect(tournamentCard, findsOneWidget);
+        await tester.longPress(tournamentCard);
+        await tester.pumpAndSettle();
+
+        // Tap 'Duplicate' option in long-press popup menu
+        final duplicateOption = find.text('Duplicate');
+        expect(duplicateOption, findsOneWidget);
+        await tester.tap(duplicateOption);
+        await tester.pumpAndSettle();
+
+        // Verify Duplicate Tournament dialog opens
+        expect(find.text('Duplicate Tournament'), findsOneWidget);
+
+        // Submit duplication
+        await tester.clickButton('Duplicate', 3000);
+
+        // Check success snackbar
+        await tester.checkSnackbar(
+          'Tournament "Autumn Chess Cup 2025 (Copy)" added',
+        );
+
+        // Verify duplicated tournament appears on the main list
+        expect(find.text('Autumn Chess Cup 2025 (Copy)'), findsOneWidget);
+        expect(find.text('Autumn Chess Cup 2025'), findsOneWidget);
+      },
+    );
+
+    testWidgets('Duplicate tournament from the details page', (
+      WidgetTester tester,
+    ) async {
+      // Launch directly into TournamentDetailsPage
+      await tester.pumpWidget(
+        JsFlutterApp(
+          TournamentDetailsPage(
+            tournament: tournament,
+            storage: TournamentDB(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Verify initial title in AppBar
+      expect(find.text('Grandmasters Championship'), findsOneWidget);
+
+      // Open three-dot popup menu in AppBar
+      final menuButton = find.byType(PopupMenuButton<String>);
+      expect(menuButton, findsWidgets);
+      await tester.tap(menuButton.last);
+      await tester.pumpAndSettle();
+
+      // Tap 'Duplicate' option in popup menu
+      final duplicateOption = find.text('Duplicate');
+      expect(duplicateOption, findsOneWidget);
+      await tester.tap(duplicateOption);
+      await tester.pumpAndSettle();
+
+      // Verify Duplicate Tournament dialog opens
+      expect(find.text('Duplicate Tournament'), findsOneWidget);
+
+      // Submit duplication
+      await tester.clickButton('Duplicate', 3000);
+
+      // Check success snackbar
+      await tester.checkSnackbar(
+        'Tournament "Grandmaster Championship (Copy)" added',
+      );
+
+      // Verify returned to main screen and both tournaments exist
+      expect(find.text('Chess Swiss Tournament'), findsOneWidget);
+      expect(find.text('Masters Tournament (Copy)'), findsOneWidget);
     });
   });
 }

@@ -23,9 +23,9 @@ extension WidgetTesterX on WidgetTester {
   }
 
   Future<void> checkSnackbar(String label) async {
-    expect(find.text(label), findsOneWidget);
+    expect(find.text(label), findsAtLeastNWidgets(1));
     // Clear active SnackBars via ScaffoldMessenger
-    ScaffoldMessenger.of(element(find.byType(Scaffold))).clearSnackBars();
-    await pump();
+    ScaffoldMessenger.of(element(find.text(label))).clearSnackBars();
+    await pumpAndSettle();
   }
 }

@@ -55,8 +55,8 @@ void main() async {
   await resetDatabase();
 
   SharedPreferences.setMockInitialValues({});
-  //generalTests();
+  generalTests();
   SharedPreferences.setMockInitialValues({'first_time': false});
   tournamentTests();
-  //playerTests();
+  playerTests();
 }
