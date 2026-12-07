@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:js_flutter/components/list_view_scroll_indicator.dart';
 import 'package:js_flutter/components/no_data_tile.dart';
 import 'package:js_flutter/components/warning.dart';
@@ -6,6 +5,7 @@ import 'package:js_flutter/icons.dart';
 import 'package:js_flutter/utils/dialog_utils.dart';
 import 'package:js_flutter/utils/logger.dart';
 import 'package:js_flutter/utils/snackbar_utils.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:swiss_tournament/dialogs/player_dialogs.dart';
 import 'package:swiss_tournament/encounters_view.dart';
 
@@ -111,8 +111,11 @@ class _RoundsViewState extends State<RoundsView> {
   }
 
   Widget _buildPanel() {
+    ScrollController controller = ScrollController();
     return ListViewScrollIndicator(
+      controller: controller,
       child: ListView(
+        controller: controller,
         children: [
           ExpansionPanelList(
             expansionCallback: (int index, bool isExpanded) {
