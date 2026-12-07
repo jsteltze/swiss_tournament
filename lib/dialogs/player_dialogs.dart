@@ -410,6 +410,51 @@ void showEditPlayerDialog(
   final formKey = GlobalKey<FormState>();
   final isLateJoin = player == null && tournament.rounds.isNotEmpty;
   final isEditingAfterStart = player != null && tournament.rounds.isNotEmpty;
+  final isAdding = player == null;
+
+  Future<void> onSave() async {
+    if (formKey.currentState!.validate()) {
+      final newName = nameController.text.trim();
+      if (isAdding || player!.name != newName) {
+        // check if the player name already exists
+        int duplicate = tournament.players.indexWhere((p) => p.name == newName);
+        if (duplicate != -1) {
+          bool confirm = await confirmDuplicatePlayerName(
+            context,
+            tournament.players[duplicate],
+          );
+          if (!confirm) {
+            return;
+          }
+        }
+      }
+
+      Navigator.of(context).pop(1);
+      player ??= Player(joinedAt: tournament.rounds.length);
+      player!.name = newName;
+      player!.rating = int.parse(
+        ratingController.text.isEmpty ? '0' : ratingController.text,
+      );
+      if (isAdding) {
+        FileLogger.log(
+          'Adding new player: ${player!.name} (Rating: ${player!.rating})',
+        );
+        tournament.addPlayer(player!);
+      } else {
+        FileLogger.log(
+          'Edited player: ${player!.name} (Rating: ${player!.rating})',
+        );
+        if (!isEditingAfterStart) {
+          tournament.sortPlayers();
+        }
+      }
+      onPlayersChanged?.call();
+      showSnackbar(
+        context,
+        'Player "${player!.name}" ${isAdding ? 'added' : 'edited'}',
+      );
+    }
+  }
 
   openDialog(
     context,
@@ -460,51 +505,28 @@ void showEditPlayerDialog(
     mainAction: DialogAction(
       title: 'Save',
       onPressed: (_) async {
-        if (formKey.currentState!.validate()) {
-          final isAdding = player == null;
-          if (isAdding || player!.name != nameController.text.trim()) {
-            // check if the player name already exists
-            int duplicate = tournament.players.indexWhere(
-              (p) => p.name == nameController.text,
-            );
-            if (duplicate != -1) {
-              bool confirm = await confirmDuplicatePlayerName(
-                context,
-                tournament.players[duplicate],
-              );
-              if (!confirm) {
-                return;
-              }
-            }
-          }
-
-          Navigator.of(context).pop(1);
-          player ??= Player(joinedAt: tournament.rounds.length);
-          player!.name = nameController.text.trim();
-          player!.rating = int.parse(
-            ratingController.text.isEmpty ? '0' : ratingController.text,
-          );
-          if (isAdding) {
-            FileLogger.log(
-              'Adding new player: ${player!.name} (Rating: ${player!.rating})',
-            );
-            tournament.addPlayer(player!);
-          } else {
-            FileLogger.log(
-              'Edited player: ${player!.name} (Rating: ${player!.rating})',
-            );
-            if (!isEditingAfterStart) {
-              tournament.sortPlayers();
-            }
-          }
-          onPlayersChanged?.call();
-          showSnackbar(
-            context,
-            'Player "${player!.name}" ${isAdding ? 'added' : 'edited'}',
-          );
-        }
+        await onSave();
       },
     ),
+    secondaryActions: isAdding
+        ? [
+            DialogAction(
+              title: 'Save & New',
+              onPressed: (_) async {
+                await onSave();
+                Future.delayed(
+                  const Duration(milliseconds: 500),
+                  () => showEditPlayerDialog(
+                    context,
+                    tournament,
+                    null,
+                    onPlayersChanged,
+                  ),
+                );
+              },
+            ),
+          ]
+        : null,
   );
 }
 
