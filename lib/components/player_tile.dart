@@ -1,6 +1,7 @@
 import 'package:js_flutter/components/badge.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Title;
 
+import '../data/fide_titles.dart';
 import '../data/player.dart';
 
 class PlayerTile extends StatelessWidget {
@@ -34,15 +35,10 @@ class PlayerTile extends StatelessWidget {
         fontStyle: FontStyle.italic,
       );
     }
-    final knownTitles = ['GM', 'IM', 'FM', 'CM', 'WGM', 'WIM', 'WFM', 'WCM'];
     String playerName = player.name;
-    String? playerTitle;
-    for (final title in knownTitles) {
-      if (playerName.startsWith('$title ')) {
-        playerName = playerName.substring(title.length + 1);
-        playerTitle = title;
-        break;
-      }
+    Title? playerTitle = Title.getByName(playerName);
+    if (playerTitle != null) {
+      playerName = playerName.substring(playerTitle.shortName.length + 1);
     }
 
     return ListTile(
@@ -50,7 +46,8 @@ class PlayerTile extends StatelessWidget {
       title: Wrap(
         spacing: 5,
         children: [
-          if (playerTitle != null) MyBadge(variant: .secondary, playerTitle),
+          if (playerTitle != null)
+            MyBadge(variant: .secondary, playerTitle.shortName),
           Text(
             playerName,
             style: style,
