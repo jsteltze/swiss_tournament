@@ -178,8 +178,8 @@ class _RoundsViewState extends State<RoundsView> {
       titleIcon: Icons.link_off_sharp,
       child: (ctx, setDialogState, toggleMainAction) => ListBody(
         children: <Widget>[
-          const Warning(
-            'Cannot proceed to the next round because there are missing results:',
+          Warning(
+            'Cannot proceed to the next round because there ${unfinished.length == 1 ? 'is one missing result' : 'are ${unfinished.length} missing results'}:',
           ),
           const SizedBox(height: 10),
           ...unfinished.map(
