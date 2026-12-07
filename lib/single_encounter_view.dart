@@ -174,12 +174,13 @@ class SingleEncounterView extends StatelessWidget {
                         alignment: .centerLeft,
                         child: Column(
                           crossAxisAlignment: .start,
-                          mainAxisAlignment: .center,
+                          mainAxisAlignment: .end,
                           children: [
                             PlayerTile.getTitledPlayerName(
                               playerNameW,
                               style: Theme.of(context).textTheme.titleLarge,
                             ),
+                            Divider(),
                             MyBadge(
                               tournament.players[encounter.playerIdW]
                                   .getRatingText(false),
@@ -212,13 +213,14 @@ class SingleEncounterView extends StatelessWidget {
                         alignment: .centerRight,
                         child: Column(
                           crossAxisAlignment: .end,
-                          mainAxisAlignment: .center,
+                          mainAxisAlignment: .end,
                           children: [
                             PlayerTile.getTitledPlayerName(
                               playerNameB,
                               align: .end,
                               style: Theme.of(context).textTheme.titleLarge,
                             ),
+                            Divider(),
                             MyBadge(
                               tournament.players[encounter.playerIdB]
                                   .getRatingText(false),
