@@ -860,7 +860,9 @@ void showImportConfirmationDialog(
         List<Player> imported = [];
         for (int i = 0; i < selected.length; i++) {
           if (selected[i]) {
-            imported.add(players[i]);
+            imported.add(
+              Player(name: players[i].name, rating: players[i].rating),
+            );
           }
         }
         onImportComplete(imported);
