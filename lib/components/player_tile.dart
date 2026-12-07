@@ -34,13 +34,30 @@ class PlayerTile extends StatelessWidget {
         fontStyle: FontStyle.italic,
       );
     }
+    final knownTitles = ['GM', 'IM', 'FM', 'CM', 'WGM', 'WIM', 'WFM', 'WCM'];
+    String playerName = player.name;
+    String? playerTitle;
+    for (final title in knownTitles) {
+      if (playerName.startsWith('$title ')) {
+        playerName = playerName.substring(title.length + 1);
+        playerTitle = title;
+        break;
+      }
+    }
+
     return ListTile(
       onTap: onTap,
-      title: Text(
-        player.name,
-        style: style,
-        maxLines: 3,
-        overflow: TextOverflow.ellipsis,
+      title: Wrap(
+        spacing: 5,
+        children: [
+          if (playerTitle != null) MyBadge(variant: .secondary, playerTitle),
+          Text(
+            playerName,
+            style: style,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
       ),
       subtitle: index < 0
           ? Text(index == -1 ? '(automatic)' : '(requested)')
