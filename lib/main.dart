@@ -134,8 +134,7 @@ class _ChessTournamentAppState extends State<ChessTournamentApp> {
       if (result != null && result.path != null) {
         FileLogger.log('Importing from file: ${result.path}');
         final uint8List = await result.readAsBytes();
-        final content = String.fromCharCodes(uint8List);
-        final dynamic decoded = jsonDecode(content);
+        final dynamic decoded = jsonDecode(utf8.decode(uint8List));
 
         List<Tournament> parsedTournaments = [];
 
