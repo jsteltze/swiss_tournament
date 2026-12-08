@@ -1,0 +1,267 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+
+  <!-- ================= HIERARCHY / CONNECTOR LINES ================= -->
+  <!-- Top vertical stem from rook base down to horizontal bar -->
+  <path
+      android:fillColor="#8e65c8"
+      android:pathData="M 248,318 L 264,318 L 264,350 L 248,350 Z" />
+  <path
+      android:fillColor="#a880df"
+      android:fillAlpha="0.6"
+      android:pathData="M 248,318 L 250,318 L 250,350 L 248,350 Z" />
+  <path
+      android:fillColor="#734ba9"
+      android:fillAlpha="0.6"
+      android:pathData="M 262,318 L 264,318 L 264,350 L 262,350 Z" />
+
+  <!-- Horizontal bar with rounded top corners leading into outer stems -->
+  <path
+      android:fillColor="#8e65c8"
+      android:pathData="M 78,398 L 78,358 Q 78,346 90,346 L 422,346 Q 434,346 434,358 L 434,398 L 418,398 L 418,362 L 94,362 L 94,398 Z" />
+
+  <!-- Top highlight on horizontal bar -->
+  <path
+      android:fillColor="@android:color/transparent"
+      android:strokeColor="#b38ce5"
+      android:strokeWidth="2"
+      android:strokeAlpha="0.7"
+      android:pathData="M 80,356 Q 80,347 90,347 L 422,347 Q 432,347 432,356" />
+
+  <!-- Bottom shadow on horizontal bar -->
+  <path
+      android:fillColor="@android:color/transparent"
+      android:strokeColor="#7049a5"
+      android:strokeWidth="2"
+      android:strokeAlpha="0.6"
+      android:pathData="M 94,361 L 418,361" />
+
+  <!-- Center vertical stem down to middle node -->
+  <path
+      android:fillColor="#8e65c8"
+      android:pathData="M 248,362 L 264,362 L 264,398 L 248,398 Z" />
+  <path
+      android:fillColor="#a880df"
+      android:fillAlpha="0.6"
+      android:pathData="M 248,362 L 250,362 L 250,398 L 248,398 Z" />
+  <path
+      android:fillColor="#734ba9"
+      android:fillAlpha="0.6"
+      android:pathData="M 262,362 L 264,362 L 264,398 L 262,398 Z" />
+
+  <!-- ================= THREE BOTTOM NODES ================= -->
+  <!-- Left Node (34, 398, 104x102, rx=14) -->
+  <path
+      android:pathData="M 48,398 L 124,398 Q 138,398 138,412 L 138,486 Q 138,500 124,500 L 48,500 Q 34,500 34,486 L 34,412 Q 34,398 48,398 Z">
+    <aapt:attr name="android:fillColor" xmlns:aapt="http://schemas.android.com/aapt">
+      <gradient
+          android:startX="86"
+          android:startY="398"
+          android:endX="86"
+          android:endY="500"
+          android:type="linear">
+        <item android:offset="0.0" android:color="#b48fe6" />
+        <item android:offset="0.92" android:color="#a77fde" />
+        <item android:offset="1.0" android:color="#8960c4" />
+      </gradient>
+    </aapt:attr>
+  </path>
+  <path
+      android:fillColor="@android:color/transparent"
+      android:strokeColor="#c3a3ee"
+      android:strokeWidth="1.5"
+      android:strokeAlpha="0.6"
+      android:pathData="M 48,399 L 124,399 Q 137,399 137,412 L 137,486 Q 137,499 124,499 L 48,499 Q 35,499 35,486 L 35,412 Q 35,399 48,399 Z" />
+  <path
+      android:fillColor="@android:color/transparent"
+      android:strokeColor="#724aa8"
+      android:strokeWidth="2.5"
+      android:strokeAlpha="0.7"
+      android:pathData="M 38,494 Q 44,499 50,499 L 122,499 Q 128,499 134,494" />
+
+  <!-- Center Node (204, 398, 104x102, rx=14) -->
+  <path
+      android:pathData="M 218,398 L 294,398 Q 308,398 308,412 L 308,486 Q 308,500 294,500 L 218,500 Q 204,500 204,486 L 204,412 Q 204,398 218,398 Z">
+    <aapt:attr name="android:fillColor" xmlns:aapt="http://schemas.android.com/aapt">
+      <gradient
+          android:startX="256"
+          android:startY="398"
+          android:endX="256"
+          android:endY="500"
+          android:type="linear">
+        <item android:offset="0.0" android:color="#b48fe6" />
+        <item android:offset="0.92" android:color="#a77fde" />
+        <item android:offset="1.0" android:color="#8960c4" />
+      </gradient>
+    </aapt:attr>
+  </path>
+  <path
+      android:fillColor="@android:color/transparent"
+      android:strokeColor="#c3a3ee"
+      android:strokeWidth="1.5"
+      android:strokeAlpha="0.6"
+      android:pathData="M 218,399 L 294,399 Q 307,399 307,412 L 307,486 Q 307,499 294,499 L 218,499 Q 205,499 205,486 L 205,412 Q 205,399 218,399 Z" />
+  <path
+      android:fillColor="@android:color/transparent"
+      android:strokeColor="#724aa8"
+      android:strokeWidth="2.5"
+      android:strokeAlpha="0.7"
+      android:pathData="M 208,494 Q 214,499 220,499 L 292,499 Q 298,499 304,494" />
+
+  <!-- Right Node (374, 398, 104x102, rx=14) -->
+  <path
+      android:pathData="M 388,398 L 464,398 Q 478,398 478,412 L 478,486 Q 478,500 464,500 L 388,500 Q 374,500 374,486 L 374,412 Q 374,398 388,398 Z">
+    <aapt:attr name="android:fillColor" xmlns:aapt="http://schemas.android.com/aapt">
+      <gradient
+          android:startX="426"
+          android:startY="398"
+          android:endX="426"
+          android:endY="500"
+          android:type="linear">
+        <item android:offset="0.0" android:color="#b48fe6" />
+        <item android:offset="0.92" android:color="#a77fde" />
+        <item android:offset="1.0" android:color="#8960c4" />
+      </gradient>
+    </aapt:attr>
+  </path>
+  <path
+      android:fillColor="@android:color/transparent"
+      android:strokeColor="#c3a3ee"
+      android:strokeWidth="1.5"
+      android:strokeAlpha="0.6"
+      android:pathData="M 388,399 L 464,399 Q 477,399 477,412 L 477,486 Q 477,499 464,499 L 388,499 Q 375,499 375,486 L 375,412 Q 375,399 388,399 Z" />
+  <path
+      android:fillColor="@android:color/transparent"
+      android:strokeColor="#724aa8"
+      android:strokeWidth="2.5"
+      android:strokeAlpha="0.7"
+      android:pathData="M 378,494 Q 384,499 390,499 L 462,499 Q 468,499 474,494" />
+
+  <!-- ================= CHESS ROOK (CASTLE TOWER) ================= -->
+  <!-- 1. CROWN / BATTLEMENTS -->
+  <path
+      android:fillColor="#ae88e1"
+      android:pathData="M 157,0 L 199,0 L 199,44 L 216,44 L 216,0 L 256,0 L 256,98 L 161,98 Q 159,98 159,95 L 156,3 Q 156,0 157,0 Z" />
+  <path
+      android:fillColor="#8c63c6"
+      android:pathData="M 256,0 L 296,0 L 296,44 L 313,44 L 313,0 L 355,0 Q 356,0 356,3 L 353,95 Q 353,98 351,98 L 256,98 Z" />
+
+  <!-- Edge Highlights & Shadows on Crown -->
+  <path
+      android:fillColor="@android:color/transparent"
+      android:strokeColor="#cbb0f1"
+      android:strokeWidth="2"
+      android:pathData="M 157,1 L 198,1 M 217,1 L 256,1" />
+  <path
+      android:fillColor="@android:color/transparent"
+      android:strokeColor="#a47cd9"
+      android:strokeWidth="2"
+      android:pathData="M 256,1 L 295,1 M 314,1 L 355,1" />
+  <path
+      android:fillColor="@android:color/transparent"
+      android:strokeColor="#c8acf0"
+      android:strokeWidth="2"
+      android:pathData="M 157,2 L 160,96" />
+  <path
+      android:fillColor="@android:color/transparent"
+      android:strokeColor="#714aa7"
+      android:strokeWidth="2"
+      android:pathData="M 355,2 L 352,96" />
+
+  <!-- 2. CROWN UNDER-BEVEL (Neck Transition) -->
+  <path
+      android:fillColor="#9a72d4"
+      android:pathData="M 160,98 L 256,98 L 256,112 L 194,112 Z" />
+  <path
+      android:fillColor="#7750b1"
+      android:pathData="M 256,98 L 352,98 L 318,112 L 256,112 Z" />
+
+  <!-- 3. TOWER SHAFT (Body) -->
+  <path
+      android:fillColor="#aa83de"
+      android:pathData="M 194,112 L 256,112 L 256,210 L 182,210 Z" />
+  <path
+      android:fillColor="#8960c4"
+      android:pathData="M 256,112 L 318,112 L 330,210 L 256,210 Z" />
+  <path
+      android:fillColor="@android:color/transparent"
+      android:strokeColor="#c3a4ed"
+      android:strokeWidth="2"
+      android:pathData="M 195,112 L 183,210" />
+  <path
+      android:fillColor="@android:color/transparent"
+      android:strokeColor="#724aa8"
+      android:strokeWidth="2"
+      android:pathData="M 317,112 L 329,210" />
+
+  <!-- 4. UPPER BASE BEVEL -->
+  <path
+      android:fillColor="#a27bd7"
+      android:pathData="M 182,210 L 256,210 L 256,236 L 160,236 Z" />
+  <path
+      android:fillColor="#8359be"
+      android:pathData="M 256,210 L 330,210 L 352,236 L 256,236 Z" />
+  <path
+      android:fillColor="@android:color/transparent"
+      android:strokeColor="#be9ee9"
+      android:strokeWidth="1.5"
+      android:pathData="M 182,210 L 161,236" />
+
+  <!-- 5. MIDDLE BASE COLLAR -->
+  <path
+      android:fillColor="#976fd0"
+      android:pathData="M 160,236 L 256,236 L 256,275 L 160,275 Z" />
+  <path
+      android:fillColor="#7850b2"
+      android:pathData="M 256,236 L 352,236 L 352,275 L 256,275 Z" />
+  <path
+      android:fillColor="@android:color/transparent"
+      android:strokeColor="#b38ee5"
+      android:strokeWidth="2"
+      android:pathData="M 161,236 L 161,275" />
+  <path
+      android:fillColor="@android:color/transparent"
+      android:strokeColor="#623c99"
+      android:strokeWidth="2"
+      android:pathData="M 351,236 L 351,275" />
+
+  <!-- 6. BOTTOM PLINTH (Base Pedestal) -->
+  <path
+      android:fillColor="#ad87e0"
+      android:pathData="M 137,275 L 256,275 L 256,312 L 135,312 L 135,277 Q 135,275 137,275 Z" />
+  <path
+      android:fillColor="#8a61c5"
+      android:pathData="M 256,275 L 375,275 Q 377,275 377,277 L 377,312 L 256,312 Z" />
+  <path
+      android:fillColor="@android:color/transparent"
+      android:strokeColor="#c8acf0"
+      android:strokeWidth="2"
+      android:pathData="M 137,276 L 256,276" />
+  <path
+      android:fillColor="@android:color/transparent"
+      android:strokeColor="#a179d7"
+      android:strokeWidth="2"
+      android:pathData="M 256,276 L 375,276" />
+  <path
+      android:fillColor="@android:color/transparent"
+      android:strokeColor="#c3a4ed"
+      android:strokeWidth="2"
+      android:pathData="M 136,277 L 136,312" />
+  <path
+      android:fillColor="@android:color/transparent"
+      android:strokeColor="#714aa7"
+      android:strokeWidth="2"
+      android:pathData="M 376,277 L 376,312" />
+
+  <!-- 7. PLINTH BOTTOM UNDER-BEVEL -->
+  <path
+      android:fillColor="#926ac9"
+      android:pathData="M 135,312 L 256,312 L 256,319 L 141,319 Q 136,319 135,312 Z" />
+  <path
+      android:fillColor="#724aa8"
+      android:pathData="M 256,312 L 377,312 Q 376,319 371,319 L 256,319 Z" />
+
+</vector>
