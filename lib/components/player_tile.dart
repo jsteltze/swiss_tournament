@@ -93,6 +93,8 @@ class PlayerTile extends StatelessWidget {
         ],
       ),
       textAlign: align,
+      maxLines: 3,
+      overflow: .ellipsis,
     );
   }
 }
