@@ -431,7 +431,7 @@ void showAdvancedSettingsDialog(BuildContext context, Tournament tournament) {
                 },
         ),
         Description(
-          'If enabled players can request the selected number of half-point byes. By doing so they skip the round and receive half a point (as if they played a draw). Using a bye must be announced BEFORE the pairing of a round (there will be a selection dialog). Taking byes might be useful for the players (personal/organizational reasons, avoid scheduling conflicts) or can be used as a tactical instrument.\nThe requested half-point bye is not to be confused with the automatic bye (full point) due to an odd number of players.',
+          'If enabled, players can request the selected number of half-point byes. By doing so they skip a round of their choice and receive half a point (as if they played a draw). Using a bye must be announced BEFORE the start of a round (there will be a selection dialog). Taking byes might be useful for the players (personal/organizational reasons, avoid scheduling conflicts) or can be used as a tactical instrument.\nThe requested half-point bye is not to be confused with the automatic bye (full point) due to an odd number of players.',
           isExpandable: true,
         ),
       ],
