@@ -15,14 +15,15 @@ import 'package:js_flutter/utils/dialog_utils.dart';
 import 'package:js_flutter/utils/logger.dart';
 import 'package:js_flutter/utils/snackbar_utils.dart';
 import 'package:material_ui/material_ui.dart' hide Title;
+import 'package:swiss_tournament/components/player_tile.dart';
 import 'package:swiss_tournament/components/tournament_card.dart';
 import 'package:swiss_tournament/data/tournament.dart';
 import 'package:swiss_tournament/data/tournament_storage.dart';
 
 import '../data/encounter.dart';
+import '../data/fide_titles.dart';
 import '../data/player.dart';
 import '../data/player_ratings.dart';
-import '../data/fide_titles.dart';
 
 void showPlayerDetailsDialog(
   BuildContext context,
@@ -547,7 +548,7 @@ void selectByePlayersDialog(
 
   openDialog(
     context,
-    title: 'Requested byes',
+    title: 'Requested Byes',
     titleIcon: Icons.person_off,
     child: (ctx, setDialogState, toggleMainAction) => Column(
       mainAxisSize: .min,
@@ -559,7 +560,7 @@ void selectByePlayersDialog(
           ),
         ),
         InputTitle(
-          'Players using a bye get half a point and will not be paired in the next round.',
+          'Players using a bye get half a point (as if played a draw) and will not be paired in the next round.',
         ),
         Row(
           mainAxisAlignment: .end,
@@ -580,40 +581,38 @@ void selectByePlayersDialog(
                 });
               },
             ),
+            SizedBox(width: 10),
           ],
         ),
-        Column(
-          children: filteredPlayers.map((player) {
-            final realIndex = tournament.players.indexOf(player);
-            final byesUsed = tournament.rounds
-                .where(
-                  (r) => r.encounters.any(
-                    (e) => e.playerIdW == realIndex && e.playerIdB == -2,
-                  ),
-                )
-                .length;
-            return CheckboxListTile(
-              title: Text(player.name),
-              enabled: byesUsed < tournament.settings.bye,
-              subtitle: Text(
-                'Byes used: $byesUsed / ${tournament.settings.bye}',
-              ),
-              value: selected[realIndex],
-              onChanged: (val) {
-                setDialogState(() {
-                  selected[realIndex] = val!;
-                });
-              },
-            );
-          }).toList(),
-        ),
-        InputTitle(
-          'Selected: ${selected.where((s) => s).length} / ${tournament.players.length}',
-        ),
+        ...filteredPlayers.map((player) {
+          final realIndex = tournament.players.indexOf(player);
+          final byesUsed = tournament.rounds
+              .where(
+                (r) => r.encounters.any(
+                  (e) => e.playerIdW == realIndex && e.playerIdB == -2,
+                ),
+              )
+              .length;
+          return CheckboxListTile(
+            title: PlayerTile.getTitledPlayerName(context, player.name),
+            enabled: byesUsed < tournament.settings.bye,
+            subtitle: Text('Byes used: $byesUsed / ${tournament.settings.bye}'),
+            value: selected[realIndex],
+            onChanged: (val) {
+              setDialogState(() {
+                selected[realIndex] = val!;
+              });
+              toggleMainAction(
+                true,
+                'Continue (${selected.where((s) => s).length} / ${tournament.players.length})',
+              );
+            },
+          );
+        }),
       ],
     ),
     mainAction: DialogAction(
-      title: 'Continue',
+      title: 'Continue (0 / ${tournament.players.length})',
       onPressed: (_) {
         Navigator.of(context).pop(1);
         final List<int> playerIds = [];
