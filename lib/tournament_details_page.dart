@@ -62,7 +62,9 @@ class _TournamentDetailsPageState extends State<TournamentDetailsPage> {
   }
 
   void _onRoundUpdate() {
-    widget.onUpdate?.call();
+    setState(() {
+      widget.onUpdate?.call();
+    });
   }
 
   void _applyNewSettings(TournamentSettings settings) {
