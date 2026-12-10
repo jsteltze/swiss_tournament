@@ -38,7 +38,7 @@ class PlayerTile extends StatelessWidget {
 
     return ListTile(
       onTap: onTap,
-      title: getTitledPlayerName(player.name, style: style),
+      title: getTitledPlayerName(context, player.name, style: style),
       subtitle: index < 0
           ? Text(index == -1 ? '(automatic)' : '(requested)')
           : Wrap(
@@ -68,6 +68,7 @@ class PlayerTile extends StatelessWidget {
   }
 
   static Text getTitledPlayerName(
+    BuildContext ctx,
     String name, {
     TextStyle? style,
     TextAlign? align,
@@ -78,6 +79,7 @@ class PlayerTile extends StatelessWidget {
     }
 
     return Text.rich(
+      style: style,
       TextSpan(
         style: style,
         children: [
@@ -86,7 +88,11 @@ class PlayerTile extends StatelessWidget {
               alignment: PlaceholderAlignment.middle,
               child: Padding(
                 padding: .only(right: 5.0), // Abstand zum Text
-                child: MyBadge(variant: .secondary, playerTitle.shortName),
+                child: MediaQuery(
+                  data: MediaQuery.of(ctx)
+                      .copyWith(textScaler: TextScaler.noScaling),
+                  child: MyBadge(variant: .secondary, playerTitle.shortName),
+                ),
               ),
             ),
           TextSpan(text: name, style: style),

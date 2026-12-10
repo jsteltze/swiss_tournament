@@ -177,6 +177,7 @@ class SingleEncounterView extends StatelessWidget {
                           mainAxisAlignment: .end,
                           children: [
                             PlayerTile.getTitledPlayerName(
+                              context,
                               playerNameW,
                               style: Theme.of(context).textTheme.titleLarge,
                             ),
@@ -216,6 +217,7 @@ class SingleEncounterView extends StatelessWidget {
                           mainAxisAlignment: .end,
                           children: [
                             PlayerTile.getTitledPlayerName(
+                              context,
                               playerNameB,
                               align: .end,
                               style: Theme.of(context).textTheme.titleLarge,
