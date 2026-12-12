@@ -87,11 +87,18 @@ class PlayerTile extends StatelessWidget {
             WidgetSpan(
               alignment: PlaceholderAlignment.middle,
               child: Padding(
-                padding: .only(right: 5.0), // Abstand zum Text
+                padding: .only(right: 5.0),
                 child: MediaQuery(
+                  // This MediaQuery prevents the badge from being
+                  // over-scaled when flutter scales sizes for
+                  // bigger device font sizes.
                   data: MediaQuery.of(ctx)
                       .copyWith(textScaler: TextScaler.noScaling),
-                  child: MyBadge(variant: .secondary, playerTitle.shortName),
+                  child: MyBadge(
+                    variant: .secondary,
+                    playerTitle.shortName,
+                    equalHeight: false,
+                  ),
                 ),
               ),
             ),
