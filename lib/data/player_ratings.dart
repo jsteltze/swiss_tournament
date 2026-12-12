@@ -87,10 +87,15 @@ class PlayerRatings {
       bool playerOccurred = false;
       for (int e = 0; e < rounds[r].encounters.length; e++) {
         final game = rounds[r].encounters[e];
+        if (game.playerIdW == playerId && game.result == '- +' ||
+            game.playerIdB == playerId && game.result == '+ -') {
+          // player did not show up
+          break;
+        }
         if (game.playerIdW == playerId &&
             ["1-0", "+ -"].contains(game.result)) {
           // win (white)
-          points += (game.playerIdB < 0 && treatForfeitAsDraw ? 0.5 : 1.0);
+          points += (isBye(game) && treatForfeitAsDraw ? 0.5 : 1.0);
           playerOccurred = true;
           break;
         } else if (game.playerIdW == playerId && game.result == "0.5-0.5") {
@@ -106,7 +111,7 @@ class PlayerRatings {
         } else if (game.playerIdB == playerId &&
             ["0-1", "- +"].contains(game.result)) {
           // win (black)
-          points += (game.playerIdW < 0 && treatForfeitAsDraw ? 0.5 : 1.0);
+          points += (isBye(game) && treatForfeitAsDraw ? 0.5 : 1.0);
           playerOccurred = true;
           break;
         } else if (game.playerIdB == playerId || game.playerIdW == playerId) {
@@ -122,7 +127,7 @@ class PlayerRatings {
     return points;
   }
 
-  bool isBye(Encounter g) => ["+ -", "- +"].contains(g.result);
+  static bool isBye(Encounter g) => ["+ -", "- +"].contains(g.result);
 
   double _getBuchholz(List<Round> rounds, Tiebreak tb) {
     var unplayedRoundEval = tb == Tiebreak.buchholz09
