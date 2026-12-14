@@ -55,7 +55,7 @@ class PlayerTile extends StatelessWidget {
                 MyBadge(player.getRatingText(detailed), variant: .tertiary),
                 if (detailed && player.leftAt != null)
                   MyBadge(
-                    'withdrawn ${player.leftAt == 0 ? '' : '(round ${player.leftAt})'}',
+                    'withdrawn ${player.leftAt == 0 ? '' : 'after round ${player.leftAt}'}',
                   ),
                 if (detailed && player.joinedAt > 0 && player.leftAt == null)
                   MyBadge('joined after round ${player.joinedAt}'),

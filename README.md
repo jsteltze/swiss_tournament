@@ -38,6 +38,7 @@ This project is a Flutter application written in Dart.
 - Beispiel Tournaments.json einchecken
 - Zahlen direkt als Toggle Button
 - Alles durchspielen am AGM Turnier
+- Anzahl Siege als Tiebreak-Wertung
 
 #### Big Changes
 
