@@ -39,6 +39,9 @@ class PlayerRatings {
       case Tiebreak.no:
         tiebreak1 = 0.0;
         break;
+      case Tiebreak.wins:
+        tiebreak1 = _getWins(t.rounds).toDouble();
+        break;
     }
     switch (t.settings.tb2) {
       case Tiebreak.buchholz09:
@@ -52,6 +55,9 @@ class PlayerRatings {
       case Tiebreak.direct:
       case Tiebreak.no:
         tiebreak2 = 0.0;
+        break;
+      case Tiebreak.wins:
+        tiebreak2 = _getWins(t.rounds).toDouble();
         break;
     }
     wins = _getWins(t.rounds);
