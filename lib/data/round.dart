@@ -44,4 +44,10 @@ class Round {
     }
     return virtualPointsForThisRound;
   }
+
+  Encounter? findByPlayer(int playerId) {
+    return encounters
+        .where((e) => e.playerIdW == playerId || e.playerIdB == playerId)
+        .firstOrNull;
+  }
 }

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +9,21 @@ import 'package:swiss_tournament/data/tiebreak.dart';
 import 'package:swiss_tournament/data/tournament.dart';
 
 import '../utils/fide_utils.dart';
+
+enum RoundType {
+  played, // Regulär am Brett gespielt
+  byeForced, // 16.2.1: Pairing-allocated Bye oder Full-point Bye
+  forfeitWin, // 16.2.2: Kampfloser Sieg
+  byeReqMid, // 16.2.3: Beantragtes Bye, gefolgt von mind. 1 Nicht-VUR
+  forfeitLoss, // 16.2.4: Kampflose Niederlage
+  byeReqEnd; // 16.2.5: Beantragtes Bye am Ende / nach Rückzug
+
+  /// Hilfseigenschaft zur Identifikation von VUR-Runden (Art. 16.5.1)
+  bool get isVur =>
+      this == RoundType.byeReqMid ||
+      this == RoundType.forfeitLoss ||
+      this == RoundType.byeReqEnd;
+}
 
 class PlayerRatings {
   final Player player;
@@ -86,6 +102,7 @@ class PlayerRatings {
     int playerId, [
     int roundIndex = 99,
     bool treatForfeitAsDraw = false,
+    bool treatForfeitAsDrawIfNotLastRound = false,
   ]) {
     double points = 0.0;
 
@@ -97,12 +114,15 @@ class PlayerRatings {
         if (game.playerIdW == playerId && game.result == '- +' ||
             game.playerIdB == playerId && game.result == '+ -') {
           // player did not show up
+          if (treatForfeitAsDrawIfNotLastRound && r < rounds.length - 1) {
+            playerOccurred = true;
+          }
           break;
         }
         if (game.playerIdW == playerId &&
             ["1-0", "+ -"].contains(game.result)) {
           // win (white)
-          points += (isBye(game) && treatForfeitAsDraw ? 0.5 : 1.0);
+          points += (game.isBye() && treatForfeitAsDraw ? 0.5 : 1.0);
           playerOccurred = true;
           break;
         } else if (game.playerIdW == playerId && game.result == "0.5-0.5") {
@@ -118,7 +138,7 @@ class PlayerRatings {
         } else if (game.playerIdB == playerId &&
             ["0-1", "- +"].contains(game.result)) {
           // win (black)
-          points += (isBye(game) && treatForfeitAsDraw ? 0.5 : 1.0);
+          points += (game.isBye() && treatForfeitAsDraw ? 0.5 : 1.0);
           playerOccurred = true;
           break;
         } else if (game.playerIdB == playerId || game.playerIdW == playerId) {
@@ -130,11 +150,70 @@ class PlayerRatings {
       if (!playerOccurred && treatForfeitAsDraw) {
         points += 0.5;
       }
+      if (!playerOccurred &&
+          treatForfeitAsDrawIfNotLastRound &&
+          r < rounds.length - 1) {
+        // check for withdraw (if not last round)
+        bool isWithdraw = true;
+        for (
+          int futureRound = r + 1;
+          futureRound < rounds.length;
+          futureRound++
+        ) {
+          Encounter? futureE = rounds[futureRound].findByPlayer(playerId);
+          if (futureE != null) {
+            isWithdraw = false;
+            break;
+          }
+        }
+        if (isWithdraw) {
+          points += ((rounds.length - r) * 0.5);
+          return points;
+        }
+      }
     }
     return points;
   }
 
-  static bool isBye(Encounter g) => ["+ -", "- +"].contains(g.result);
+  double _getBuchholz24(List<Round> rounds, {bool cut1 = false}) {
+    // Schritt 1: Angepasste Punktzahlen für alle Spieler vorberechnen
+    final contributions = <double>[];
+    final vurContributions = <double>[];
+
+    if (player.name == 'JG') {
+      print('calc...');
+    }
+
+    // Schritt 2: Beiträge pro Runde sammeln
+    for (final r in rounds) {
+      Encounter? e = r.findByPlayer(playerId);
+      if (e != null && !e.isBye()) {
+        final opponentId = e.playerIdW == playerId ? e.playerIdB : e.playerIdW;
+        double opponentPoints = getPoints(rounds, opponentId, 99, false, true);
+        contributions.add(opponentPoints);
+      } else {
+        // Artikel 16.4: Jede ungespielte Runde -> Dummy mit eigener Punktzahl
+        contributions.add(points!);
+        if (e?.getResult(playerId) == '-') {
+          vurContributions.add(points!);
+        }
+      }
+    }
+
+    // Schritt 3: Optionaler Cut-1 (Artikel 14.1 & 16.5)
+    if (cut1 && contributions.isNotEmpty) {
+      final double toRemove;
+      if (vurContributions.isNotEmpty) {
+        // VUR-Beitrag hat Vorrang beim Streichen (Art. 16.5.1)
+        toRemove = vurContributions.reduce(math.min);
+      } else {
+        toRemove = contributions.reduce(math.min);
+      }
+      contributions.remove(toRemove);
+    }
+
+    return contributions.fold(0.0, (sum, val) => sum + val);
+  }
 
   double _getBuchholz(List<Round> rounds, Tiebreak tb) {
     var unplayedRoundEval = tb == Tiebreak.buchholz09
@@ -146,8 +225,8 @@ class PlayerRatings {
               )
         : (rounds, playerId, _, _) => getPoints(rounds, playerId);
     var normalEval = tb == Tiebreak.buchholz09
-        ? (rounds, playerId) => getPoints(rounds, playerId, 99, true)
-        : (rounds, playerId) => getPoints(rounds, playerId, 99, false);
+        ? (rounds, playerId) => getPoints(rounds, playerId, 99, true, false)
+        : (rounds, playerId) => getPoints(rounds, playerId, 99, false, true);
     double eval(
       playerId,
       opponentsId,
@@ -167,7 +246,7 @@ class PlayerRatings {
           buchholz += eval(
             playerId,
             game.playerIdB,
-            isBye(game),
+            game.isBye(),
             rounds,
             r,
             game.result == '- +',
@@ -178,7 +257,7 @@ class PlayerRatings {
           buchholz += eval(
             playerId,
             game.playerIdW,
-            isBye(game),
+            game.isBye(),
             rounds,
             r,
             game.result == '+ -',
@@ -204,8 +283,8 @@ class PlayerRatings {
               )
         : (rounds, playerId, _, _) => getPoints(rounds, playerId);
     var normalEval = tb == Tiebreak.soberg09
-        ? (rounds, playerId) => getPoints(rounds, playerId, 99, true)
-        : (rounds, playerId) => getPoints(rounds, playerId, 99, false);
+        ? (rounds, playerId) => getPoints(rounds, playerId, 99, true, false)
+        : (rounds, playerId) => getPoints(rounds, playerId, 99, false, true);
     double eval(
       playerId,
       opponentsId,
@@ -226,14 +305,14 @@ class PlayerRatings {
             soBerg += eval(
               playerId,
               game.playerIdB,
-              isBye(game),
+              game.isBye(),
               rounds,
               r,
               false,
             );
           } else if (game.result == "0.5-0.5") {
             soBerg +=
-                eval(playerId, game.playerIdB, isBye(game), rounds, r, false) /
+                eval(playerId, game.playerIdB, game.isBye(), rounds, r, false) /
                 2.0;
           }
         } else if (game.playerIdB == playerId) {
@@ -241,14 +320,14 @@ class PlayerRatings {
             soBerg += eval(
               playerId,
               game.playerIdW,
-              isBye(game),
+              game.isBye(),
               rounds,
               r,
               false,
             );
           } else if (game.result == "0.5-0.5") {
             soBerg +=
-                eval(playerId, game.playerIdW, isBye(game), rounds, r, false) /
+                eval(playerId, game.playerIdW, game.isBye(), rounds, r, false) /
                 2.0;
           }
         }
