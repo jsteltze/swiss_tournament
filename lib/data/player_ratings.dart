@@ -239,38 +239,16 @@ class PlayerRatings {
     return soBerg;
   }
 
-  int _getWins(List<Round> rounds) {
-    int wins = 0;
-    for (int r = 0; r < rounds.length; r++) {
-      Encounter? game = rounds[r].findByPlayer(playerId);
-      if (game?.getResult(playerId) == '1') {
-        wins++;
-      }
-    }
-    return wins;
+  int _countResults(List<Round> rounds, String result) {
+    return rounds
+        .map((r) => r.findByPlayer(playerId))
+        .map((e) => e?.getResult(playerId) == result ? 1 : 0)
+        .reduce((value, element) => value + element);
   }
 
-  int _getLosses(List<Round> rounds) {
-    int losses = 0;
-    for (int r = 0; r < rounds.length; r++) {
-      Encounter? game = rounds[r].findByPlayer(playerId);
-      if (game?.getResult(playerId) == '0') {
-        losses++;
-      }
-    }
-    return losses;
-  }
-
-  int _getDraws(List<Round> rounds) {
-    int draws = 0;
-    for (int r = 0; r < rounds.length; r++) {
-      Encounter? game = rounds[r].findByPlayer(playerId);
-      if (game?.getResult(playerId) == '0.5') {
-        draws++;
-      }
-    }
-    return draws;
-  }
+  int _getWins(List<Round> rounds) => _countResults(rounds, '1');
+  int _getLosses(List<Round> rounds) => _countResults(rounds, '0');
+  int _getDraws(List<Round> rounds) => _countResults(rounds, '0.5');
 
   String get winsLossesString {
     String winsLosses = '';
@@ -288,35 +266,21 @@ class PlayerRatings {
     int ratedLosses = 0;
     int ratedGames = 0;
     for (int r = 0; r < rounds.length; r++) {
-      for (int e = 0; e < rounds[r].encounters.length; e++) {
-        final encounter = rounds[r].encounters[e];
-        if (encounter.playerIdW == playerId) {
-          if (encounter.playerIdB < 0 ||
-              players[encounter.playerIdB].rating == 0) {
-            continue;
-          }
-          opponentsWithRatings.add(players[encounter.playerIdB]);
-          if (encounter.result == "1-0") {
-            ratedWins++;
-          } else if (encounter.result == "0-1") {
-            ratedLosses++;
-          }
-          ratedGames++;
-          continue;
-        } else if (encounter.playerIdB == playerId) {
-          if (encounter.playerIdW < 0 ||
-              players[encounter.playerIdW].rating == 0) {
-            continue;
-          }
-          opponentsWithRatings.add(players[encounter.playerIdW]);
-          if (encounter.result == "0-1") {
-            ratedWins++;
-          } else if (encounter.result == "1-0") {
-            ratedLosses++;
-          }
-          ratedGames++;
+      final encounter = rounds[r].findByPlayer(playerId);
+      if (encounter != null) {
+        int opponentId = encounter.playerIdW == playerId
+            ? encounter.playerIdB
+            : encounter.playerIdW;
+        if (opponentId < 0 || players[opponentId].rating == 0) {
           continue;
         }
+        opponentsWithRatings.add(players[opponentId]);
+        if (encounter.getResult(playerId) == '1') {
+          ratedWins++;
+        } else if (encounter.getResult(playerId) == '0') {
+          ratedLosses++;
+        }
+        ratedGames++;
       }
     }
     int sumOfRatings = opponentsWithRatings.fold(0, (x, p) => x + p.rating);
@@ -334,32 +298,19 @@ class PlayerRatings {
     List<int> opponentsWithRatings = [];
     var ratedScore = 0.0;
     for (int r = 0; r < rounds.length; r++) {
-      for (int e = 0; e < rounds[r].encounters.length; e++) {
-        final encounter = rounds[r].encounters[e];
-        if (encounter.playerIdW == playerId) {
-          if (encounter.playerIdB < 0 ||
-              players[encounter.playerIdB].rating == 0) {
-            continue;
-          }
-          opponentsWithRatings.add(players[encounter.playerIdB].rating);
-          if (encounter.result == "1-0") {
-            ratedScore += 1.0;
-          } else if (encounter.result == "0.5-0.5") {
-            ratedScore += 0.5;
-          }
+      final encounter = rounds[r].findByPlayer(playerId);
+      if (encounter != null) {
+        int opponentId = encounter.playerIdW == playerId
+            ? encounter.playerIdB
+            : encounter.playerIdW;
+        if (opponentId < 0 || players[opponentId].rating == 0) {
           continue;
-        } else if (encounter.playerIdB == playerId) {
-          if (encounter.playerIdW < 0 ||
-              players[encounter.playerIdW].rating == 0) {
-            continue;
-          }
-          opponentsWithRatings.add(players[encounter.playerIdW].rating);
-          if (encounter.result == "0-1") {
-            ratedScore += 1.0;
-          } else if (encounter.result == "0.5-0.5") {
-            ratedScore += 0.5;
-          }
-          continue;
+        }
+        opponentsWithRatings.add(players[opponentId].rating);
+        if (encounter.getResult(playerId) == '1') {
+          ratedScore += 1.0;
+        } else if (encounter.result == "0.5-0.5") {
+          ratedScore += 0.5;
         }
       }
     }

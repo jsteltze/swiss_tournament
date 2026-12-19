@@ -110,35 +110,21 @@ int calcPerformance(List<Round> rounds, List<Player> players, int playerId) {
   var ratedScore = 0.0;
   var ratedGames = 0;
   for (int r = 0; r < rounds.length; r++) {
-    for (int e = 0; e < rounds[r].encounters.length; e++) {
-      final encounter = rounds[r].encounters[e];
-      if (encounter.playerIdW == playerId) {
-        if (encounter.playerIdB < 0 ||
-            players[encounter.playerIdB].rating == 0) {
-          continue;
-        }
-        opponentsWithRatings.add(players[encounter.playerIdB].rating);
-        if (encounter.result == "1-0") {
-          ratedScore += 1.0;
-        } else if (encounter.result == "0.5-0.5") {
-          ratedScore += 0.5;
-        }
-        if (encounter.result.isNotEmpty) ratedGames++;
-        continue;
-      } else if (encounter.playerIdB == playerId) {
-        if (encounter.playerIdW == -1 ||
-            players[encounter.playerIdW].rating == 0) {
-          continue;
-        }
-        opponentsWithRatings.add(players[encounter.playerIdW].rating);
-        if (encounter.result == "0-1") {
-          ratedScore += 1.0;
-        } else if (encounter.result == "0.5-0.5") {
-          ratedScore += 0.5;
-        }
-        if (encounter.result.isNotEmpty) ratedGames++;
+    final encounter = rounds[r].findByPlayer(playerId);
+    if (encounter != null) {
+      int opponentId = encounter.playerIdW == playerId
+          ? encounter.playerIdB
+          : encounter.playerIdW;
+      if (opponentId < 0 || players[opponentId].rating == 0) {
         continue;
       }
+      opponentsWithRatings.add(players[opponentId].rating);
+      if (encounter.getResult(playerId) == "1") {
+        ratedScore += 1.0;
+      } else if (encounter.result == "0.5-0.5") {
+        ratedScore += 0.5;
+      }
+      if (encounter.result.isNotEmpty) ratedGames++;
     }
   }
 
