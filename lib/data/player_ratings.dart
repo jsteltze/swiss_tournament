@@ -70,10 +70,11 @@ class PlayerRatings {
   static double getPointsVirtualPlayer(
     double baseFromRealPlayer,
     int numFutureRounds,
+    bool isPlayerMissing,
   ) {
     // virtual player
     double points = baseFromRealPlayer; // start with same points as real player
-    points += 0.0; // grant one "win"
+    points += (isPlayerMissing ? 1.0 : 0.0); // grant one "win"
     for (int r = 0; r < numFutureRounds; r++) {
       points += 0.5; // treat all other games as "draw"
     }
@@ -137,17 +138,25 @@ class PlayerRatings {
 
   double _getBuchholz(List<Round> rounds, Tiebreak tb) {
     var unplayedRoundEval = tb == Tiebreak.buchholz09
-        ? (rounds, playerId, roundIndex) => getPointsVirtualPlayer(
-            getPoints(rounds, playerId, roundIndex),
-            rounds.length - roundIndex - 1,
-          )
-        : (rounds, playerId, roundIndex) => getPoints(rounds, playerId);
+        ? (rounds, playerId, roundIndex, isPlayerMissing) =>
+              getPointsVirtualPlayer(
+                getPoints(rounds, playerId, roundIndex),
+                rounds.length - roundIndex - 1,
+                isPlayerMissing,
+              )
+        : (rounds, playerId, _, _) => getPoints(rounds, playerId);
     var normalEval = tb == Tiebreak.buchholz09
         ? (rounds, playerId) => getPoints(rounds, playerId, 99, true)
-        : (rounds, playerId) => getPoints(rounds, playerId);
-    double eval(playerId, opponentsId, isUnplayedRound, rounds, roundIndex) =>
-        opponentsId < 0 || isUnplayedRound
-        ? unplayedRoundEval(rounds, playerId, roundIndex)
+        : (rounds, playerId) => getPoints(rounds, playerId, 99, false);
+    double eval(
+      playerId,
+      opponentsId,
+      isUnplayedRound,
+      rounds,
+      roundIndex,
+      isPlayerMissing,
+    ) => opponentsId < 0 || isUnplayedRound
+        ? unplayedRoundEval(rounds, playerId, roundIndex, isPlayerMissing)
         : normalEval(rounds, opponentsId);
 
     double buchholz = 0.0;
@@ -155,17 +164,31 @@ class PlayerRatings {
       bool playerOccurred = false;
       for (var game in rounds[r].encounters) {
         if (game.playerIdW == playerId) {
-          buchholz += eval(playerId, game.playerIdB, isBye(game), rounds, r);
+          buchholz += eval(
+            playerId,
+            game.playerIdB,
+            isBye(game),
+            rounds,
+            r,
+            game.result == '- +',
+          );
           playerOccurred = true;
           break;
         } else if (game.playerIdB == playerId) {
-          buchholz += eval(playerId, game.playerIdW, isBye(game), rounds, r);
+          buchholz += eval(
+            playerId,
+            game.playerIdW,
+            isBye(game),
+            rounds,
+            r,
+            game.result == '+ -',
+          );
           playerOccurred = true;
           break;
         }
       }
       if (!playerOccurred) {
-        buchholz += unplayedRoundEval(rounds, playerId, r);
+        buchholz += unplayedRoundEval(rounds, playerId, r, true);
       }
     }
     return buchholz;
@@ -173,17 +196,25 @@ class PlayerRatings {
 
   double _getSoBerg(List<Round> rounds, Tiebreak tb) {
     var unplayedRoundEval = tb == Tiebreak.soberg09
-        ? (rounds, playerId, roundIndex) => getPointsVirtualPlayer(
-            getPoints(rounds, playerId, roundIndex),
-            rounds.length - roundIndex - 1,
-          )
-        : (rounds, playerId, roundIndex) => getPoints(rounds, playerId);
+        ? (rounds, playerId, roundIndex, isPlayerMissing) =>
+              getPointsVirtualPlayer(
+                getPoints(rounds, playerId, roundIndex),
+                rounds.length - roundIndex - 1,
+                isPlayerMissing,
+              )
+        : (rounds, playerId, _, _) => getPoints(rounds, playerId);
     var normalEval = tb == Tiebreak.soberg09
         ? (rounds, playerId) => getPoints(rounds, playerId, 99, true)
-        : (rounds, playerId) => getPoints(rounds, playerId);
-    double eval(playerId, opponentsId, isUnplayedRound, rounds, roundIndex) =>
-        opponentsId < 0 || isUnplayedRound
-        ? unplayedRoundEval(rounds, playerId, roundIndex)
+        : (rounds, playerId) => getPoints(rounds, playerId, 99, false);
+    double eval(
+      playerId,
+      opponentsId,
+      isUnplayedRound,
+      rounds,
+      roundIndex,
+      isPlayerMissing,
+    ) => opponentsId < 0 || isUnplayedRound
+        ? unplayedRoundEval(rounds, playerId, roundIndex, isPlayerMissing)
         : normalEval(rounds, opponentsId);
 
     double soBerg = 0.0;
@@ -192,17 +223,33 @@ class PlayerRatings {
         final game = rounds[r].encounters[e];
         if (game.playerIdW == playerId) {
           if (["1-0", "+ -"].contains(game.result)) {
-            soBerg += eval(playerId, game.playerIdB, isBye(game), rounds, r);
+            soBerg += eval(
+              playerId,
+              game.playerIdB,
+              isBye(game),
+              rounds,
+              r,
+              false,
+            );
           } else if (game.result == "0.5-0.5") {
             soBerg +=
-                eval(playerId, game.playerIdB, isBye(game), rounds, r) / 2.0;
+                eval(playerId, game.playerIdB, isBye(game), rounds, r, false) /
+                2.0;
           }
         } else if (game.playerIdB == playerId) {
           if (["0-1", "- +"].contains(game.result)) {
-            soBerg += eval(playerId, game.playerIdW, isBye(game), rounds, r);
+            soBerg += eval(
+              playerId,
+              game.playerIdW,
+              isBye(game),
+              rounds,
+              r,
+              false,
+            );
           } else if (game.result == "0.5-0.5") {
             soBerg +=
-                eval(playerId, game.playerIdW, isBye(game), rounds, r) / 2.0;
+                eval(playerId, game.playerIdW, isBye(game), rounds, r, false) /
+                2.0;
           }
         }
       }
