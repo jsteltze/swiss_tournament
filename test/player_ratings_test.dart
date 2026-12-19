@@ -7,7 +7,7 @@ import 'package:swiss_tournament/data/tournament.dart';
 import 'package:test/test.dart';
 
 void main() {
-  group('PlayerRatings Tests 1', () {
+  group('PlayerRatings Tests 1 (Buchholz09)', () {
     // https://www.schachfreunde-ricklingen.de/speed/Speed%202019%20-%202020/Turnier%202/
     final p0 = Player(name: 'TWL', rating: 1836);
     final p1 = Player(name: 'TS', rating: 1786);
@@ -103,7 +103,7 @@ void main() {
     });
   });
 
-  group('PlayerRatings Tests 2', () {
+  group('PlayerRatings Tests 2 (Buchholz09)', () {
     // https://sk-fortuna-leipzig.de/agm/2020/endstand.htm
     final p0 = Player(name: 'VE', rating: 2468);
     final p1 = Player(name: 'SB', rating: 2361);
@@ -552,7 +552,7 @@ void main() {
         [4.5, 3, 3, 1, 28.5, 17.50],
 
         // p10 - p19
-        [3.5, 3, 1, 3, 29.0, 12.75],
+        [3.5, 3, 1, 2, 29.0, 12.75],
         [4.0, 4, 0, 3, 31.0, 15.00],
         [5.0, 5, 0, 2, 30.5, 19.00],
         [5.0, 4, 2, 1, 28.5, 18.75],
@@ -560,7 +560,7 @@ void main() {
         [4.5, 3, 3, 1, 26.5, 15.25],
         [4.0, 3, 2, 2, 29.5, 15.00],
         [5.0, 4, 2, 1, 29.0, 18.50],
-        [4.5, 4, 1, 2, 26.0, 15.00],
+        [4.5, 3, 1, 2, 26.0, 15.00],
         [5.0, 4, 2, 1, 27.5, 18.50],
 
         // p20 - p29
@@ -570,7 +570,7 @@ void main() {
         [4.0, 4, 0, 3, 27.5, 12.50],
         [4.0, 4, 0, 3, 25.0, 12.50],
         [4.5, 4, 1, 2, 23.5, 12.75],
-        [4.5, 4, 1, 2, 24.5, 14.50],
+        [4.5, 3, 1, 2, 24.5, 14.50],
         [4.0, 4, 0, 3, 23.5, 10.50],
         [4.0, 4, 0, 3, 24.5, 11.50],
         [3.5, 3, 1, 3, 25.5, 10.00],
@@ -583,7 +583,7 @@ void main() {
         [4.0, 3, 2, 2, 26.0, 12.50],
         [3.0, 3, 0, 4, 25.0, 8.00],
         [3.5, 3, 1, 3, 24.0, 9.00],
-        [3.0, 2, 2, 3, 21.0, 5.75],
+        [3.0, 1, 2, 3, 21.0, 5.75],
         [3.5, 3, 1, 3, 23.0, 8.75],
         [3.0, 3, 0, 4, 27.0, 10.00],
 
@@ -602,7 +602,7 @@ void main() {
         // p50 - p59
         [2.0, 2, 0, 5, 22.0, 4.00],
         [3.0, 1, 4, 2, 18.5, 5.75],
-        [2.0, 1, 2, 4, 19.5, 4.50],
+        [2.0, 1, 2, 3, 19.5, 4.50],
         [2.5, 2, 1, 4, 23.0, 6.25],
         [2.5, 1, 3, 3, 20.5, 5.00],
         [2.0, 2, 0, 5, 20.5, 4.50],
@@ -632,6 +632,213 @@ void main() {
       );
       t.settings.tb1 = Tiebreak.buchholz09;
       t.settings.tb2 = Tiebreak.soberg09;
+
+      for (int p = 0; p < players.length; p++) {
+        final ratings = PlayerRatings(player: players[p], playerId: p);
+        print('Test player $p (${players[p].name})');
+        ratings.calculateRatings(t);
+        expect(ratings.points, expected[p][0]);
+        expect(ratings.wins, expected[p][1]);
+        expect(ratings.losses, expected[p][3]);
+        expect(ratings.draws, expected[p][2]);
+        expect(ratings.tiebreak1, expected[p][4]);
+        expect(ratings.tiebreak2, expected[p][5]);
+      }
+    });
+  });
+
+  group('PlayerRatings Tests 3 (Buchholz24)', () {
+    // https://sk-fortuna-leipzig.de/vm/2025/
+    final p0 = Player(name: 'JR', rating: 1951);
+    final p1 = Player(name: 'KL', rating: 1978);
+    final p2 = Player(name: 'SV', rating: 1795);
+    final p3 = Player(name: 'JV', rating: 1827);
+    final p4 = Player(name: 'KD', rating: 1574);
+    final p5 = Player(name: 'JG', rating: 1587);
+    final p6 = Player(name: 'JH', rating: 1929);
+    final p7 = Player(name: 'JR');
+    final p8 = Player(name: 'RS', rating: 1120);
+    final p9 = Player(name: 'JJ', rating: 1446);
+    final p10 = Player(name: 'RD', rating: 1564);
+    final p11 = Player(name: 'SH', rating: 1809);
+    final p12 = Player(name: 'TK', rating: 1357);
+    final p13 = Player(name: 'HD', rating: 1514);
+    final p14 = Player(name: 'MW', rating: 1435);
+    final p15 = Player(name: 'FN', rating: 1051);
+    final p16 = Player(name: 'JS', rating: 1668);
+    final p17 = Player(name: 'HW', rating: 1361);
+    final p18 = Player(name: 'OD', rating: 1496);
+    final p19 = Player(name: 'AS');
+    final p20 = Player(name: 'HT', rating: 1339);
+
+    final players = [
+      p0,
+      p1,
+      p2,
+      p3,
+      p4,
+      p5,
+      p6,
+      p7,
+      p8,
+      p9,
+      p10,
+      p11,
+      p12,
+      p13,
+      p14,
+      p15,
+      p16,
+      p17,
+      p18,
+      p19,
+      p20,
+    ];
+
+    final rounds = [
+      // 1. Runde
+      Round(
+        encounters: [
+          Encounter(playerIdW: 1, playerIdB: 13, result: '1-0'),
+          Encounter(playerIdW: 18, playerIdB: 0, result: '0-1'),
+          Encounter(playerIdW: 6, playerIdB: 9, result: '0.5-0.5'),
+          Encounter(playerIdW: 14, playerIdB: 3, result: '0-1'),
+          Encounter(playerIdW: 11, playerIdB: 17, result: '1-0'),
+          Encounter(playerIdW: 12, playerIdB: 2, result: '0-1'),
+          Encounter(playerIdW: 16, playerIdB: 20, result: '0.5-0.5'),
+          Encounter(playerIdW: 8, playerIdB: 5, result: '0.5-0.5'),
+          Encounter(playerIdW: 4, playerIdB: 15, result: '1-0'),
+          Encounter(playerIdW: 19, playerIdB: 10, result: '1-0'),
+        ],
+      ),
+      // 2. Runde
+      Round(
+        encounters: [
+          Encounter(playerIdW: 2, playerIdB: 1, result: '0.5-0.5'),
+          Encounter(playerIdW: 0, playerIdB: 11, result: '1-0'),
+          Encounter(playerIdW: 3, playerIdB: 4, result: '0.5-0.5'),
+          Encounter(playerIdW: 5, playerIdB: 19, result: '1-0'),
+          Encounter(playerIdW: 20, playerIdB: 6, result: '0-1'),
+          Encounter(playerIdW: 9, playerIdB: 16, result: '0.5-0.5'),
+          Encounter(playerIdW: 10, playerIdB: 8, result: '0.5-0.5'),
+          Encounter(playerIdW: 13, playerIdB: 12, result: '0.5-0.5'),
+          Encounter(playerIdW: 17, playerIdB: 18, result: '0.5-0.5'),
+          Encounter(playerIdW: 7, playerIdB: 14, result: '1-0'),
+          Encounter(playerIdW: 15, playerIdB: -1, result: '+ -'),
+        ],
+      ),
+      // 3. Runde
+      Round(
+        encounters: [
+          Encounter(playerIdW: 1, playerIdB: 0, result: '1-0'),
+          Encounter(playerIdW: 6, playerIdB: 3, result: '0.5-0.5'),
+          Encounter(playerIdW: 4, playerIdB: 2, result: '0.5-0.5'),
+          Encounter(playerIdW: 11, playerIdB: 5, result: '0.5-0.5'),
+          Encounter(playerIdW: 15, playerIdB: 16, result: '0.5-0.5'),
+          Encounter(playerIdW: 19, playerIdB: 9, result: '0.5-0.5'),
+          Encounter(playerIdW: 8, playerIdB: 7, result: '0.5-0.5'),
+          Encounter(playerIdW: 12, playerIdB: 10, result: '0.5-0.5'),
+          Encounter(playerIdW: 17, playerIdB: 13, result: '0.5-0.5'),
+          Encounter(playerIdW: 18, playerIdB: 20, result: '1-0'),
+          Encounter(playerIdW: 14, playerIdB: -1, result: '+ -'),
+        ],
+      ),
+      // 4. Runde
+      Round(
+        encounters: [
+          Encounter(playerIdW: 3, playerIdB: 1, result: '0.5-0.5'),
+          Encounter(playerIdW: 0, playerIdB: 4, result: '1-0'),
+          Encounter(playerIdW: 5, playerIdB: 6, result: '0.5-0.5'),
+          Encounter(playerIdW: 2, playerIdB: 18, result: '1-0'),
+          Encounter(playerIdW: 16, playerIdB: 19, result: '0.5-0.5'),
+          Encounter(playerIdW: 9, playerIdB: 8, result: '0.5-0.5'),
+          Encounter(playerIdW: 7, playerIdB: 15, result: '1-0'),
+          Encounter(playerIdW: 13, playerIdB: 11, result: '0.5-0.5'),
+          Encounter(playerIdW: 10, playerIdB: 17, result: '0.5-0.5'),
+          Encounter(playerIdW: 14, playerIdB: 12, result: '0-1'),
+          Encounter(playerIdW: 20, playerIdB: -1, result: '+ -'),
+        ],
+      ),
+      // 5. Runde
+      Round(
+        encounters: [
+          Encounter(playerIdW: 2, playerIdB: 0, result: '0-1'),
+          Encounter(playerIdW: 1, playerIdB: 5, result: '1-0'),
+          Encounter(playerIdW: 6, playerIdB: 7, result: '0-1'),
+          Encounter(playerIdW: 12, playerIdB: 3, result: '0-1'),
+          Encounter(playerIdW: 11, playerIdB: 9, result: '0.5-0.5'),
+          Encounter(playerIdW: 4, playerIdB: 16, result: '1-0'),
+          Encounter(playerIdW: 8, playerIdB: 17, result: '0.5-0.5'),
+          Encounter(playerIdW: 18, playerIdB: 10, result: '0.5-0.5'),
+          Encounter(playerIdW: 20, playerIdB: 13, result: '- +'),
+          Encounter(playerIdW: 15, playerIdB: 14, result: '0.5-0.5'),
+        ],
+      ),
+      // 6. Runde
+      Round(
+        encounters: [
+          Encounter(playerIdW: 7, playerIdB: 1, result: '0-1'),
+          Encounter(playerIdW: 0, playerIdB: 3, result: '1-0'),
+          Encounter(playerIdW: 5, playerIdB: 2, result: '0.5-0.5'),
+          Encounter(playerIdW: 9, playerIdB: 4, result: '0.5-0.5'),
+          Encounter(playerIdW: 13, playerIdB: 6, result: '0-1'),
+          Encounter(playerIdW: 8, playerIdB: 11, result: '1-0'),
+          Encounter(playerIdW: 16, playerIdB: 18, result: '0.5-0.5'),
+          Encounter(playerIdW: 10, playerIdB: 15, result: '1-0'),
+          Encounter(playerIdW: 17, playerIdB: 14, result: '0-1'),
+          Encounter(playerIdW: 12, playerIdB: -1, result: '+ -'),
+        ],
+      ),
+      // 7. Runde
+      Round(
+        encounters: [
+          Encounter(playerIdW: 1, playerIdB: 4, result: '0.5-0.5'),
+          Encounter(playerIdW: 6, playerIdB: 0, result: '0-1'),
+          Encounter(playerIdW: 3, playerIdB: 8, result: '1-0'),
+          Encounter(playerIdW: 2, playerIdB: 7, result: '+ -'),
+          Encounter(playerIdW: 5, playerIdB: 12, result: '1-0'),
+          Encounter(playerIdW: 9, playerIdB: 10, result: '0.5-0.5'),
+          Encounter(playerIdW: 11, playerIdB: 16, result: '0.5-0.5'),
+          Encounter(playerIdW: 14, playerIdB: 13, result: '0.5-0.5'),
+          Encounter(playerIdW: 15, playerIdB: 18, result: '1-0'),
+          Encounter(playerIdW: 17, playerIdB: -1, result: '+ -'),
+        ],
+      ),
+    ];
+
+    test('calculateRatings', () {
+      final expected = [
+        [6.0, 6, 0, 1, 27.5, 22.00],
+        [5.5, 4, 3, 0, 29.5, 23.00],
+        [4.5, 2, 3, 1, 29.5, 16.75],
+        [4.5, 3, 3, 1, 28.5, 16.00],
+        [4.0, 2, 4, 1, 30.0, 15.00],
+        [4.0, 2, 4, 1, 26.5, 13.75],
+        [3.5, 2, 3, 2, 27.0, 11.50],
+        [3.5, 3, 1, 2, 25.5, 11.25],
+        [3.5, 1, 5, 1, 25.0, 11.75],
+        [3.5, 0, 7, 0, 24.0, 12.00],
+        [3.5, 1, 5, 1, 22.0, 10.75],
+        [3.0, 1, 4, 2, 26.0, 9.75],
+        [3.0, 2, 2, 3, 25.5, 9.25],
+        [3.0, 1, 4, 2, 24.0, 9.00],
+        [3.0, 2, 2, 3, 23.0, 9.00],
+        [3.0, 2, 2, 3, 22.5, 8.50],
+        [3.0, 0, 6, 1, 22.0, 9.00],
+        [3.0, 1, 4, 2, 21.5, 9.25],
+        [2.5, 1, 3, 3, 25.5, 7.25],
+        [2.0, 1, 2, 1, 20.0, 6.75],
+        [1.5, 1, 1, 3, 15.0, 3.00],
+      ];
+
+      Tournament t = Tournament(
+        players: players,
+        rounds: rounds,
+        title: 'VM 2025',
+        numberOfRounds: 7,
+      );
+      t.settings.tb1 = Tiebreak.buchholz24;
+      t.settings.tb2 = Tiebreak.soberg24;
 
       for (int p = 0; p < players.length; p++) {
         final ratings = PlayerRatings(player: players[p], playerId: p);
