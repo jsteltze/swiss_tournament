@@ -635,7 +635,6 @@ void main() {
 
       for (int p = 0; p < players.length; p++) {
         final ratings = PlayerRatings(player: players[p], playerId: p);
-        print('Test player $p (${players[p].name})');
         ratings.calculateRatings(t);
         expect(ratings.points, expected[p][0]);
         expect(ratings.wins, expected[p][1]);
@@ -842,7 +841,6 @@ void main() {
 
       for (int p = 0; p < players.length; p++) {
         final ratings = PlayerRatings(player: players[p], playerId: p);
-        print('Test player $p (${players[p].name})');
         ratings.calculateRatings(t);
         expect(ratings.points, expected[p][0]);
         expect(ratings.wins, expected[p][1]);

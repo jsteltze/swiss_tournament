@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
@@ -108,42 +107,20 @@ class PlayerRatings {
 
     // regular player
     for (int r = 0; r < rounds.length && r < roundIndex; r++) {
-      bool playerOccurred = false;
-      for (int e = 0; e < rounds[r].encounters.length; e++) {
-        final game = rounds[r].encounters[e];
-        if (game.playerIdW == playerId && game.result == '- +' ||
-            game.playerIdB == playerId && game.result == '+ -') {
+      Encounter? game = rounds[r].findByPlayer(playerId);
+      bool playerOccurred = game != null;
+      if (game != null) {
+        if (game.getResult(playerId) == '-') {
           // player did not show up
-          if (treatForfeitAsDrawIfNotLastRound && r < rounds.length - 1) {
-            playerOccurred = true;
-          }
-          break;
+          playerOccurred =
+              treatForfeitAsDrawIfNotLastRound && r < rounds.length - 1;
         }
-        if (game.playerIdW == playerId &&
-            ["1-0", "+ -"].contains(game.result)) {
-          // win (white)
+        if (["1", "+"].contains(game.getResult(playerId))) {
+          // win
           points += (game.isBye() && treatForfeitAsDraw ? 0.5 : 1.0);
-          playerOccurred = true;
-          break;
-        } else if (game.playerIdW == playerId && game.result == "0.5-0.5") {
-          // draw (white)
-          points += 0.5;
-          playerOccurred = true;
-          break;
-        } else if (game.playerIdB == playerId && game.result == "0.5-0.5") {
+        } else if (game.getResult(playerId) == "0.5") {
           // draw (black)
           points += 0.5;
-          playerOccurred = true;
-          break;
-        } else if (game.playerIdB == playerId &&
-            ["0-1", "- +"].contains(game.result)) {
-          // win (black)
-          points += (game.isBye() && treatForfeitAsDraw ? 0.5 : 1.0);
-          playerOccurred = true;
-          break;
-        } else if (game.playerIdB == playerId || game.playerIdW == playerId) {
-          playerOccurred = true;
-          break;
         }
       }
 
@@ -155,13 +132,8 @@ class PlayerRatings {
           r < rounds.length - 1) {
         // check for withdraw (if not last round)
         bool isWithdraw = true;
-        for (
-          int futureRound = r + 1;
-          futureRound < rounds.length;
-          futureRound++
-        ) {
-          Encounter? futureE = rounds[futureRound].findByPlayer(playerId);
-          if (futureE != null) {
+        for (int fR = r + 1; fR < rounds.length; fR++) {
+          if (rounds[fR].findByPlayer(playerId) != null) {
             isWithdraw = false;
             break;
           }
@@ -173,46 +145,6 @@ class PlayerRatings {
       }
     }
     return points;
-  }
-
-  double _getBuchholz24(List<Round> rounds, {bool cut1 = false}) {
-    // Schritt 1: Angepasste Punktzahlen für alle Spieler vorberechnen
-    final contributions = <double>[];
-    final vurContributions = <double>[];
-
-    if (player.name == 'JG') {
-      print('calc...');
-    }
-
-    // Schritt 2: Beiträge pro Runde sammeln
-    for (final r in rounds) {
-      Encounter? e = r.findByPlayer(playerId);
-      if (e != null && !e.isBye()) {
-        final opponentId = e.playerIdW == playerId ? e.playerIdB : e.playerIdW;
-        double opponentPoints = getPoints(rounds, opponentId, 99, false, true);
-        contributions.add(opponentPoints);
-      } else {
-        // Artikel 16.4: Jede ungespielte Runde -> Dummy mit eigener Punktzahl
-        contributions.add(points!);
-        if (e?.getResult(playerId) == '-') {
-          vurContributions.add(points!);
-        }
-      }
-    }
-
-    // Schritt 3: Optionaler Cut-1 (Artikel 14.1 & 16.5)
-    if (cut1 && contributions.isNotEmpty) {
-      final double toRemove;
-      if (vurContributions.isNotEmpty) {
-        // VUR-Beitrag hat Vorrang beim Streichen (Art. 16.5.1)
-        toRemove = vurContributions.reduce(math.min);
-      } else {
-        toRemove = contributions.reduce(math.min);
-      }
-      contributions.remove(toRemove);
-    }
-
-    return contributions.fold(0.0, (sum, val) => sum + val);
   }
 
   double _getBuchholz(List<Round> rounds, Tiebreak tb) {
@@ -240,33 +172,20 @@ class PlayerRatings {
 
     double buchholz = 0.0;
     for (int r = 0; r < rounds.length; r++) {
-      bool playerOccurred = false;
-      for (var game in rounds[r].encounters) {
-        if (game.playerIdW == playerId) {
-          buchholz += eval(
-            playerId,
-            game.playerIdB,
-            game.isBye(),
-            rounds,
-            r,
-            game.result == '- +',
-          );
-          playerOccurred = true;
-          break;
-        } else if (game.playerIdB == playerId) {
-          buchholz += eval(
-            playerId,
-            game.playerIdW,
-            game.isBye(),
-            rounds,
-            r,
-            game.result == '+ -',
-          );
-          playerOccurred = true;
-          break;
-        }
-      }
-      if (!playerOccurred) {
+      Encounter? game = rounds[r].findByPlayer(playerId);
+      if (game != null) {
+        int opponentId = game.playerIdW == playerId
+            ? game.playerIdB
+            : game.playerIdW;
+        buchholz += eval(
+          playerId,
+          opponentId,
+          game.isBye(),
+          rounds,
+          r,
+          game.getResult(playerId) == '-',
+        );
+      } else {
         buchholz += unplayedRoundEval(rounds, playerId, r, true);
       }
     }
@@ -298,38 +217,16 @@ class PlayerRatings {
 
     double soBerg = 0.0;
     for (int r = 0; r < rounds.length; r++) {
-      for (int e = 0; e < rounds[r].encounters.length; e++) {
-        final game = rounds[r].encounters[e];
-        if (game.playerIdW == playerId) {
-          if (["1-0", "+ -"].contains(game.result)) {
-            soBerg += eval(
-              playerId,
-              game.playerIdB,
-              game.isBye(),
-              rounds,
-              r,
-              false,
-            );
-          } else if (game.result == "0.5-0.5") {
-            soBerg +=
-                eval(playerId, game.playerIdB, game.isBye(), rounds, r, false) /
-                2.0;
-          }
-        } else if (game.playerIdB == playerId) {
-          if (["0-1", "- +"].contains(game.result)) {
-            soBerg += eval(
-              playerId,
-              game.playerIdW,
-              game.isBye(),
-              rounds,
-              r,
-              false,
-            );
-          } else if (game.result == "0.5-0.5") {
-            soBerg +=
-                eval(playerId, game.playerIdW, game.isBye(), rounds, r, false) /
-                2.0;
-          }
+      Encounter? game = rounds[r].findByPlayer(playerId);
+      if (game != null) {
+        int opponentId = game.playerIdW == playerId
+            ? game.playerIdB
+            : game.playerIdW;
+        if (["1", "+"].contains(game.getResult(playerId))) {
+          soBerg += eval(playerId, opponentId, game.isBye(), rounds, r, false);
+        } else if (game.result == "0.5-0.5") {
+          soBerg +=
+              eval(playerId, opponentId, game.isBye(), rounds, r, false) / 2.0;
         }
       }
     }
