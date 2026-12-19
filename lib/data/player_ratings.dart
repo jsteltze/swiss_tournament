@@ -242,15 +242,9 @@ class PlayerRatings {
   int _getWins(List<Round> rounds) {
     int wins = 0;
     for (int r = 0; r < rounds.length; r++) {
-      for (int e = 0; e < rounds[r].encounters.length; e++) {
-        final encounter = rounds[r].encounters[e];
-        if (encounter.playerIdW == playerId &&
-            ["1-0"].contains(encounter.result)) {
-          wins++;
-        } else if (encounter.playerIdB == playerId &&
-            ["0-1"].contains(encounter.result)) {
-          wins++;
-        }
+      Encounter? game = rounds[r].findByPlayer(playerId);
+      if (game?.getResult(playerId) == '1') {
+        wins++;
       }
     }
     return wins;
@@ -259,15 +253,9 @@ class PlayerRatings {
   int _getLosses(List<Round> rounds) {
     int losses = 0;
     for (int r = 0; r < rounds.length; r++) {
-      for (int e = 0; e < rounds[r].encounters.length; e++) {
-        final encounter = rounds[r].encounters[e];
-        if (encounter.playerIdW == playerId &&
-            ["0-1"].contains(encounter.result)) {
-          losses++;
-        } else if (encounter.playerIdB == playerId &&
-            ["1-0"].contains(encounter.result)) {
-          losses++;
-        }
+      Encounter? game = rounds[r].findByPlayer(playerId);
+      if (game?.getResult(playerId) == '0') {
+        losses++;
       }
     }
     return losses;
@@ -276,14 +264,9 @@ class PlayerRatings {
   int _getDraws(List<Round> rounds) {
     int draws = 0;
     for (int r = 0; r < rounds.length; r++) {
-      for (int e = 0; e < rounds[r].encounters.length; e++) {
-        final encounter = rounds[r].encounters[e];
-        if (encounter.playerIdW == playerId && encounter.result == "0.5-0.5") {
-          draws++;
-        } else if (encounter.playerIdB == playerId &&
-            encounter.result == "0.5-0.5") {
-          draws++;
-        }
+      Encounter? game = rounds[r].findByPlayer(playerId);
+      if (game?.getResult(playerId) == '0.5') {
+        draws++;
       }
     }
     return draws;
