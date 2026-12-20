@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart' hide DismissAction;
 import 'package:swiss_tournament/components/player_tile.dart';
 import 'package:swiss_tournament/components/players_view_header.dart';
 import 'package:swiss_tournament/data/player.dart';
+import 'package:swiss_tournament/dialogs/player_details_dialog.dart';
 
 import 'data/tournament.dart';
 import 'dialogs/player_dialogs.dart';
