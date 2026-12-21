@@ -4,6 +4,7 @@ import 'package:js_flutter/components/badge.dart';
 import 'package:js_flutter/components/info_panel.dart';
 import 'package:js_flutter/components/info_table_row.dart';
 import 'package:js_flutter/components/swipable_dialog.dart';
+import 'package:js_flutter/icons.dart';
 import 'package:material_ui/material_ui.dart' hide Title;
 import 'package:swiss_tournament/data/encounter.dart';
 import 'package:swiss_tournament/data/fide_titles.dart';
@@ -33,6 +34,13 @@ List<Widget> getPlayerContents(
   final r = ratings.firstWhere((r) => r.playerId == index);
   final Title? title = Title.getByName(r.player.name);
   int roundIndex = 1;
+  int rankDiff = r.rank! - index - 1;
+  Color rankDiffColor = Colors.grey;
+  if (rankDiff > 0) {
+    rankDiffColor = Colors.red.withAlpha(150);
+  } else if (rankDiff < 0) {
+    rankDiffColor = Colors.green.withAlpha(150);
+  }
 
   return [
     InfoPanel(
@@ -93,10 +101,21 @@ List<Widget> getPlayerContents(
                   ),
                 ),
               ),
-              Expanded(
-                child: Text(
-                  '#${r.rank} ${r.sharedPlace.isNotEmpty ? '(shared)' : ''}',
-                ),
+              Row(
+                children: [
+                  Text(
+                    '#${r.rank} ${r.sharedPlace.isNotEmpty ? '(shared)' : ''}',
+                  ),
+                  SizedBox(width: 8),
+                  if (rankDiff == 0)
+                    Text('±', style: TextStyle(color: rankDiffColor))
+                  else
+                    getArrow(rankDiff > 0 ? .bad : .good, context),
+                  Text(
+                    rankDiff.abs().toString(),
+                    style: TextStyle(color: rankDiffColor),
+                  ),
+                ],
               ),
             ],
           ),

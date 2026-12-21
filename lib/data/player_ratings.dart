@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:js_flutter/icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:swiss_tournament/data/encounter.dart';
 import 'package:swiss_tournament/data/player.dart';
@@ -449,17 +450,7 @@ class PlayerRatings {
       mainAxisSize: .min,
       children: [
         if (player.rating > 0 && performance! > 0)
-          Transform.rotate(
-            angle: (player.rating - performance!).sign * 0.8,
-            child: Icon(
-              Icons.arrow_forward,
-              color: performance! > player.rating
-                  ? Colors.green.withAlpha(150)
-                  : Colors.red.withAlpha(150),
-              applyTextScaling: true,
-              size: Theme.of(ctx).textTheme.bodyMedium!.fontSize,
-            ),
-          ),
+          getArrow(player.rating - performance! < 0 ? .good : .bad, ctx),
         Text(performance == 0 ? '-' : performance.toString()),
       ],
     );
