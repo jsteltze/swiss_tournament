@@ -20,7 +20,7 @@ void openRatingDistributionDialog(Tournament t, BuildContext ctx) {
     ctx,
     width: 500,
     title: 'Rating distribution',
-    closeButtonTitle: 'Close',
+    closeButtonTitle: null,
     child: (ctx, setDialogState, toggleMainAction) {
       if (!triggerAnimation) {
         Future.delayed(Duration(milliseconds: animationDelay), () {
