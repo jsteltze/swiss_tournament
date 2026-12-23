@@ -61,7 +61,7 @@ class SingleEncounterView extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.primary
                     .withAlpha(encounter.result.isEmpty ? 20 : 0),
-                borderRadius: BorderRadius.all(Radius.circular(10)),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
               ),
               width: .infinity,
               alignment: .center,
@@ -72,6 +72,7 @@ class SingleEncounterView extends StatelessWidget {
                 ),
               ),
             ),
+            Divider(height: 0.5),
             Row(
               children: <Widget>[
                 Expanded(
