@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:js_flutter/components/badge.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:swiss_tournament/data/player_ratings.dart';
 import 'package:swiss_tournament/data/tiebreak.dart';
 
@@ -8,8 +8,8 @@ import 'player.dart';
 import 'round.dart';
 
 class TournamentSettings {
-  static const DEFAULT_TB1 = Tiebreak.buchholz24;
-  static const DEFAULT_TB2 = Tiebreak.soberg24;
+  static const DEFAULT_TB1 = Tiebreak.buchholz26;
+  static const DEFAULT_TB2 = Tiebreak.soberg26;
   static const DEFAULT_FRP = FirstRoundPairing.random;
   static const DEFAULT_BAKU = 0;
   static const DEFAULT_BYE_COUNT = 0;
@@ -29,8 +29,8 @@ class TournamentSettings {
   });
 
   Map<String, dynamic> toJson() => {
-    if (tb1 != DEFAULT_TB1) 'tb1': tb1.name,
-    if (tb2 != DEFAULT_TB2) 'tb2': tb2.name,
+    'tb1': tb1.name,
+    'tb2': tb2.name,
     if (firstRoundPairing != DEFAULT_FRP) 'frp': firstRoundPairing.name,
     if (baku != DEFAULT_BAKU) 'baku': baku,
     if (bye != DEFAULT_BYE_COUNT) 'bye': bye,

@@ -9,6 +9,11 @@ enum Tiebreak {
     shortName: 'Buchholz',
     description: 'Buchholz tiebreak: this is the sum of all opponent scores (independent from the result). FIDE 2024 rule: if an opponent has unplayed rounds the forfeit win counts as 1 regular point. If the player self has unplayed rounds, for each of them the own final score is used.',
   ),
+  buchholz26(
+    longName: 'Buchholz (FIDE 2026)',
+    shortName: 'Buchholz',
+    description: 'Buchholz tiebreak: this is the sum of all opponent scores (independent from the result). FIDE 2026 rule: bases on the 2024 rule, but the number of points for unplayed rounds is limited.',
+  ),
   soberg09(
     longName: 'Sonneborn-Berger (FIDE 2009)',
     shortName: 'SoBerg',
@@ -16,6 +21,11 @@ enum Tiebreak {
   ),
   soberg24(
     longName: 'Sonneborn-Berger (FIDE 2024)',
+    shortName: 'SoBerg',
+    description: 'Sonneborn-Berger tiebreak: calculated the same way as Buchholz, but the opponents score is weighted with the result (factor 1.0 if won, factor 0.5 if draw, factor 0 if lost).',
+  ),
+  soberg26(
+    longName: 'Sonneborn-Berger (FIDE 2026)',
     shortName: 'SoBerg',
     description: 'Sonneborn-Berger tiebreak: calculated the same way as Buchholz, but the opponents score is weighted with the result (factor 1.0 if won, factor 0.5 if draw, factor 0 if lost).',
   ),
@@ -46,9 +56,8 @@ enum Tiebreak {
   final String description;
 
   String formatScore(double score) {
-    int decimalPlaces = this == Tiebreak.soberg09 || this == Tiebreak.soberg24
-        ? 2
-        : 1;
+    int decimalPlaces =
+        this == .soberg09 || this == .soberg24 || this == .soberg26 ? 2 : 1;
     return score.toStringAsFixed(decimalPlaces);
   }
 }

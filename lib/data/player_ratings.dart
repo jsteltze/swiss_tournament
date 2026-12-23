@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:math';
 
 import 'package:js_flutter/icons.dart';
@@ -9,21 +10,6 @@ import 'package:swiss_tournament/data/tiebreak.dart';
 import 'package:swiss_tournament/data/tournament.dart';
 
 import '../utils/fide_utils.dart';
-
-enum RoundType {
-  played, // Regulär am Brett gespielt
-  byeForced, // 16.2.1: Pairing-allocated Bye oder Full-point Bye
-  forfeitWin, // 16.2.2: Kampfloser Sieg
-  byeReqMid, // 16.2.3: Beantragtes Bye, gefolgt von mind. 1 Nicht-VUR
-  forfeitLoss, // 16.2.4: Kampflose Niederlage
-  byeReqEnd; // 16.2.5: Beantragtes Bye am Ende / nach Rückzug
-
-  /// Hilfseigenschaft zur Identifikation von VUR-Runden (Art. 16.5.1)
-  bool get isVur =>
-      this == RoundType.byeReqMid ||
-      this == RoundType.forfeitLoss ||
-      this == RoundType.byeReqEnd;
-}
 
 class PlayerRatings {
   final Player player;
@@ -43,36 +29,40 @@ class PlayerRatings {
   void calculateRatings(Tournament t) {
     points = getPoints(t.rounds, playerId);
     switch (t.settings.tb1) {
-      case Tiebreak.buchholz09:
-      case Tiebreak.buchholz24:
+      case .buchholz09:
+      case .buchholz24:
+      case .buchholz26:
         tiebreak1 = _getBuchholz(t.rounds, t.settings.tb1);
         break;
-      case Tiebreak.soberg09:
-      case Tiebreak.soberg24:
+      case .soberg09:
+      case .soberg24:
+      case .soberg26:
         tiebreak1 = _getSoBerg(t.rounds, t.settings.tb1);
         break;
-      case Tiebreak.direct:
-      case Tiebreak.no:
+      case .direct:
+      case .no:
         tiebreak1 = 0.0;
         break;
-      case Tiebreak.wins:
+      case .wins:
         tiebreak1 = _getWins(t.rounds).toDouble();
         break;
     }
     switch (t.settings.tb2) {
-      case Tiebreak.buchholz09:
-      case Tiebreak.buchholz24:
+      case .buchholz09:
+      case .buchholz24:
+      case .buchholz26:
         tiebreak2 = _getBuchholz(t.rounds, t.settings.tb2);
         break;
-      case Tiebreak.soberg09:
-      case Tiebreak.soberg24:
+      case .soberg09:
+      case .soberg24:
+      case .soberg26:
         tiebreak2 = _getSoBerg(t.rounds, t.settings.tb2);
         break;
-      case Tiebreak.direct:
-      case Tiebreak.no:
+      case .direct:
+      case .no:
         tiebreak2 = 0.0;
         break;
-      case Tiebreak.wins:
+      case .wins:
         tiebreak2 = _getWins(t.rounds).toDouble();
         break;
     }
@@ -150,7 +140,6 @@ class PlayerRatings {
 
   double _getAdjustedPoints(
     Tiebreak tb,
-    int playerId,
     int opponentsId,
     bool isUnplayedRound,
     List<Round> rounds,
@@ -159,20 +148,36 @@ class PlayerRatings {
   ) {
     if (opponentsId < 0 || isUnplayedRound) {
       switch (tb) {
-        case Tiebreak.buchholz09:
-        case Tiebreak.soberg09:
+        case .buchholz09:
+        case .soberg09:
+          // FIDE 2009: unplayed rounds -> virtual player
           return getPointsVirtualPlayer(
             getPoints(rounds, playerId, roundIndex),
             rounds.length - roundIndex - 1,
             isPlayerMissing,
           );
-        default:
+        case .buchholz24:
+        case .soberg24:
+          // FIDE 2024: unplayed rounds -> own final score
           return getPoints(rounds, playerId);
+        case .buchholz26:
+        case .soberg26:
+        default:
+          if (opponentsId < 0) {
+            // FIDE 2026: unplayed rounds (bye) -> own final score, but limited
+            double pts = getPoints(rounds, playerId);
+            return pts > rounds.length / 2.0 ? rounds.length / 2.0 : pts;
+          } else {
+            // FIDE 2026: forfeit win/loss -> minimum from own score / opponents score
+            double ownScore = getPoints(rounds, playerId);
+            double oppScore = getPoints(rounds, opponentsId);
+            return math.min(ownScore, oppScore);
+          }
       }
     } else {
       switch (tb) {
-        case Tiebreak.buchholz09:
-        case Tiebreak.soberg09:
+        case .buchholz09:
+        case .soberg09:
           return getPoints(rounds, opponentsId, 99, true, false);
         default:
           return getPoints(rounds, opponentsId, 99, false, true);
@@ -190,7 +195,6 @@ class PlayerRatings {
             : game.playerIdW;
         buchholz += _getAdjustedPoints(
           tb,
-          playerId,
           opponentId,
           game.isBye(),
           rounds,
@@ -198,7 +202,7 @@ class PlayerRatings {
           game.getResult(playerId) == '-',
         );
       } else {
-        buchholz += _getAdjustedPoints(tb, playerId, -1, true, rounds, r, true);
+        buchholz += _getAdjustedPoints(tb, -1, true, rounds, r, true);
       }
     }
     return buchholz;
@@ -215,7 +219,6 @@ class PlayerRatings {
         if (["1", "+"].contains(game.getResult(playerId))) {
           soBerg += _getAdjustedPoints(
             tb,
-            playerId,
             opponentId,
             game.isBye(),
             rounds,
@@ -226,7 +229,6 @@ class PlayerRatings {
           soBerg +=
               _getAdjustedPoints(
                 tb,
-                playerId,
                 opponentId,
                 game.isBye(),
                 rounds,
