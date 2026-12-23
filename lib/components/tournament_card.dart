@@ -10,9 +10,10 @@ import '../data/tournament_storage.dart';
 class TournamentCard extends StatelessWidget {
   final Tournament tournament;
   final TournamentStorage? storage;
-  final VoidCallback? onDelete;
-  final VoidCallback? onUpdate;
+  final Function(Tournament)? onDelete;
+  final Function(Tournament)? onUpdate;
   final Function(Tournament)? onEdit;
+  final Function(Tournament)? onDuplicate;
   final Function(Tournament)? onTap;
 
   const TournamentCard({
@@ -22,6 +23,7 @@ class TournamentCard extends StatelessWidget {
     this.onDelete,
     this.onUpdate,
     this.onEdit,
+    this.onDuplicate,
     this.onTap,
   });
 
@@ -35,6 +37,7 @@ class TournamentCard extends StatelessWidget {
     storage: storage,
     onDelete: onDelete,
     onUpdate: onUpdate,
+    onDuplicate: onDuplicate,
     onEdit: onEdit,
     child: MyCard(
       child: ListTile(

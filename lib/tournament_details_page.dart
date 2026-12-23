@@ -16,15 +16,17 @@ import 'rounds_view.dart';
 class TournamentDetailsPage extends StatefulWidget {
   final Tournament tournament;
   final TournamentStorage storage;
-  final VoidCallback? onDeleteTournament;
-  final VoidCallback? onUpdate;
+  final Function(Tournament)? onDelete;
+  final Function(Tournament)? onUpdate;
+  final Function(Tournament)? onDuplicate;
 
   const TournamentDetailsPage({
     super.key,
     required this.storage,
     required this.tournament,
-    this.onDeleteTournament,
+    this.onDelete,
     this.onUpdate,
+    this.onDuplicate,
   });
 
   @override
@@ -46,7 +48,7 @@ class _TournamentDetailsPageState extends State<TournamentDetailsPage> {
       _playerSearch = '';
     });
     widget.tournament.update();
-    widget.onUpdate?.call();
+    widget.onUpdate?.call(widget.tournament);
   }
 
   void _addPlayer() {
@@ -61,9 +63,9 @@ class _TournamentDetailsPageState extends State<TournamentDetailsPage> {
     _onUpdatePlayers();
   }
 
-  void _onRoundUpdate() {
+  void _onUpdate() {
     setState(() {
-      widget.onUpdate?.call();
+      widget.onUpdate?.call(widget.tournament);
     });
   }
 
@@ -86,7 +88,7 @@ class _TournamentDetailsPageState extends State<TournamentDetailsPage> {
           onTournamentFinished: () => setState(() {
             _selectedIndex = 2;
           }),
-          onRoundUpdate: _onRoundUpdate,
+          onRoundUpdate: _onUpdate,
         );
         break;
       case 2:
@@ -130,17 +132,18 @@ class _TournamentDetailsPageState extends State<TournamentDetailsPage> {
           TournamentPopupMenu(
             tournament: widget.tournament,
             storage: widget.storage,
-            onEdit: (tournament) {
-              setState(() {});
-              widget.onUpdate?.call();
-            },
-            onDelete: () {
-              widget.onDeleteTournament?.call();
+            onEdit: (_) => _onUpdate(),
+            onDelete: (t) {
+              widget.onDelete?.call(t);
               Navigator.pop(context);
             },
-            onUpdate: () {
-              widget.onUpdate?.call();
+            onUpdate: (t) {
+              widget.onUpdate?.call(t);
               Navigator.pop(context);
+            },
+            onDuplicate: (t) {
+              Navigator.pop(context);
+              widget.onDuplicate?.call(t);
             },
           ),
         ],

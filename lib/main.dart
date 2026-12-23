@@ -85,17 +85,27 @@ class _ChessTournamentAppState extends State<ChessTournamentApp> {
     await widget._storage.saveTournaments(_tournaments);
   }
 
-  void _addTournament() {
-    showEditTournamentDialog(context, null, widget._storage, (tournament) {
-      FileLogger.log('Adding tournament: ${tournament.title}');
-      setState(() {
-        list.currentState?.insert(tournament);
-        _tournaments.insert(0, tournament);
-      });
-      tournament.update = () => widget._storage.updateTournament(tournament);
-      tournament.update();
-      _navigateToTournamentDetails(tournament);
+  void _showAddTournamentDialog() => showEditTournamentDialog(
+    context,
+    null,
+    widget._storage,
+    _addTournamentAndNav,
+  );
+
+  void _addTournamentNoNav(Tournament t) => _addTournament(t, false);
+  void _addTournamentAndNav(Tournament t) => _addTournament(t, true);
+
+  void _addTournament(Tournament tournament, bool navigateAfter) {
+    FileLogger.log('Adding tournament: ${tournament.title}');
+    setState(() {
+      list.currentState?.insert(tournament);
+      _tournaments.insert(0, tournament);
     });
+    tournament.update = () => widget._storage.updateTournament(tournament);
+    tournament.update();
+    if (navigateAfter) {
+      _navigateToTournamentDetails(tournament);
+    }
   }
 
   void _deleteTournament(Tournament tournament, {DismissDirection? dismiss}) {
@@ -116,8 +126,9 @@ class _ChessTournamentAppState extends State<ChessTournamentApp> {
         builder: (context) => TournamentDetailsPage(
           tournament: tournament,
           storage: widget._storage,
-          onDeleteTournament: () => _deleteTournament(tournament),
-          onUpdate: _loadTournaments,
+          onDelete: _deleteTournament,
+          onUpdate: (_) => _loadTournaments(),
+          onDuplicate: _addTournamentNoNav,
         ),
       ),
     );
@@ -246,10 +257,9 @@ class _ChessTournamentAppState extends State<ChessTournamentApp> {
                       onEdit: (_) {
                         _loadTournaments();
                       },
-                      onDelete: () {
-                        _deleteTournament(tournament);
-                      },
-                      onUpdate: _loadTournaments,
+                      onDelete: _deleteTournament,
+                      onDuplicate: _addTournamentNoNav,
+                      onUpdate: (_) => _loadTournaments(),
                       onTap: _navigateToTournamentDetails,
                     ),
                     onDismissedPrimary: DismissAction(
@@ -270,7 +280,7 @@ class _ChessTournamentAppState extends State<ChessTournamentApp> {
         context,
         'Add Tournament',
         addIcon,
-        _addTournament,
+        _showAddTournamentDialog,
       ),
       isLoading: _isLoading,
     );

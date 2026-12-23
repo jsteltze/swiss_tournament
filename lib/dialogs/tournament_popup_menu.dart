@@ -11,9 +11,10 @@ import 'tournament_dialogs.dart';
 class TournamentPopupMenu extends StatelessWidget {
   final Tournament tournament;
   final TournamentStorage? storage;
-  final VoidCallback? onDelete;
-  final VoidCallback? onUpdate;
+  final Function(Tournament)? onDelete;
+  final Function(Tournament)? onUpdate;
   final Function(Tournament)? onEdit;
+  final Function(Tournament)? onDuplicate;
   final Widget? child;
 
   const TournamentPopupMenu({
@@ -24,6 +25,7 @@ class TournamentPopupMenu extends StatelessWidget {
     this.onDelete,
     this.onUpdate,
     this.onEdit,
+    this.onDuplicate,
   });
 
   @override
@@ -41,7 +43,7 @@ class TournamentPopupMenu extends StatelessWidget {
         icon: settingsIcon,
         onPressed: (_) => showAdvancedSettingsDialog(context, tournament),
       ),
-      if (storage != null && onUpdate != null)
+      if (storage != null && onDuplicate != null)
         DialogAction(
           title: 'Duplicate',
           icon: copyIcon,
@@ -49,7 +51,7 @@ class TournamentPopupMenu extends StatelessWidget {
             context,
             tournament,
             storage!,
-            onUpdate!,
+            onDuplicate!,
           ),
         ),
       DialogAction(

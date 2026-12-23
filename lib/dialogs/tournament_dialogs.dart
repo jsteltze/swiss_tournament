@@ -159,7 +159,7 @@ Future<bool> confirmDuplicateTournamentName(
 Future<bool> confirmDeleteTournament(
   BuildContext context,
   Tournament tournament, [
-  VoidCallback? onDelete,
+  Function(Tournament)? onDelete,
 ]) async {
   int result = await openDialog(
     context,
@@ -171,7 +171,7 @@ Future<bool> confirmDeleteTournament(
       title: 'Delete',
       onPressed: (_) {
         Navigator.of(context).pop(1);
-        onDelete?.call();
+        onDelete?.call(tournament);
         showSnackbar(context, 'Tournament "${tournament.title}" deleted');
       },
       isDestructive: true,
@@ -267,7 +267,7 @@ void showDuplicateTournamentDialog(
   BuildContext context,
   Tournament tournament,
   TournamentStorage storage,
-  VoidCallback onDuplicate,
+  Function(Tournament) onDuplicate,
 ) {
   final TextEditingController titleController = TextEditingController(
     text: '${tournament.title} (Copy)',
@@ -343,7 +343,7 @@ void showDuplicateTournamentDialog(
 
           if (context.mounted) {
             Navigator.of(context).pop(1);
-            onDuplicate();
+            onDuplicate(newTournament);
             showSnackbar(context, 'Tournament "${newTournament.title}" added');
           }
         }
