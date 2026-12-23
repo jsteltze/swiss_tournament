@@ -1,8 +1,9 @@
 import 'dart:ui';
 
 import 'package:jni/jni.dart';
-import 'package:swiss_tournament/data/tournament.dart';
+import 'package:jni_flutter/jni_flutter.dart';
 import 'package:js_flutter/utils/logger.dart';
+import 'package:swiss_tournament/data/tournament.dart';
 
 import '../data/encounter.dart';
 import '../data/round.dart';
@@ -135,9 +136,9 @@ Round callJavaFo(Tournament tournament, List<int>? byes) {
 
   FileLogger.log('Calling JaVaFo API...');
   var response = SwissChessAndroid.jaVaFoApi(
-    Jni.androidActivity(PlatformDispatcher.instance.engineId!),
+    androidActivity(PlatformDispatcher.instance.engineId!)?.as(Activity.type),
     bakuMode ? 1001 : 1000,
-    JString.fromString(trfFileContent),
+    trfFileContent.toJString(),
   );
 
   var respStr = response!.toDartString();
