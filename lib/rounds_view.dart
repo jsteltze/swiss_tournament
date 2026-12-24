@@ -83,7 +83,10 @@ class RoundsView extends StatefulWidget {
 
 class _RoundsViewState extends State<RoundsView> {
   final List<RoundsPanel> _data = [];
+  final GlobalKey<ListViewScrollIndicatorState> scrollViewKey =
+      GlobalKey<ListViewScrollIndicatorState>();
   bool _isLoadingNewRound = false;
+  ScrollController controller = ScrollController();
 
   @override
   void initState() {
@@ -111,8 +114,8 @@ class _RoundsViewState extends State<RoundsView> {
   }
 
   Widget _buildPanel() {
-    ScrollController controller = ScrollController();
     return ListViewScrollIndicator(
+      key: scrollViewKey,
       controller: controller,
       child: ListView(
         controller: controller,
@@ -122,6 +125,11 @@ class _RoundsViewState extends State<RoundsView> {
               setState(() {
                 _data[index].isExpanded = isExpanded;
               });
+              Future.delayed(
+                Duration(milliseconds: 200),
+                () =>
+                    scrollViewKey.currentState?.onUpdate(flashScrollbar: true),
+              );
             },
             children: _data.map<ExpansionPanel>((RoundsPanel item) {
               return ExpansionPanel(
@@ -289,6 +297,10 @@ class _RoundsViewState extends State<RoundsView> {
       setState(() {
         _isLoadingNewRound = false;
       });
+      Future.delayed(
+        Duration(milliseconds: 1000),
+        () => scrollViewKey.currentState?.onUpdate(flashScrollbar: true),
+      );
     }
   }
 
@@ -319,6 +331,12 @@ class _RoundsViewState extends State<RoundsView> {
                 });
                 widget.onRoundUpdate?.call();
                 showSnackbar(context, 'Round ${roundIndex + 1} deleted');
+                Future.delayed(
+                  Duration(milliseconds: 500),
+                  () => scrollViewKey.currentState?.onUpdate(
+                    flashScrollbar: true,
+                  ),
+                );
               }
             : null,
       ),
