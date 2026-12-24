@@ -7,6 +7,15 @@ import 'first_round_pairing.dart';
 import 'player.dart';
 import 'round.dart';
 
+enum TournamentType {
+  swiss('Swiss'),
+  roundRobin('Round Robin');
+
+  const TournamentType(this.longName);
+
+  final String longName;
+}
+
 class TournamentSettings {
   static const DEFAULT_TB1 = Tiebreak.buchholz26;
   static const DEFAULT_TB2 = Tiebreak.soberg26;
@@ -62,6 +71,7 @@ class Tournament {
   DateTime createdAt;
   TournamentSettings settings;
   Function update;
+  TournamentType type;
 
   Tournament({
     this.id,
@@ -71,6 +81,7 @@ class Tournament {
     List<Round>? rounds,
     DateTime? createdAt,
     TournamentSettings? settings,
+    TournamentType? type,
     Function? update,
   }) : title = title ?? '',
        numberOfRounds = numberOfRounds ?? 0,
@@ -78,6 +89,7 @@ class Tournament {
        rounds = rounds ?? [],
        createdAt = createdAt ?? DateTime.now(),
        settings = settings ?? TournamentSettings(),
+       type = type ?? .swiss,
        update = update ?? (() {});
 
   void addPlayer(Player player) {
@@ -100,6 +112,7 @@ class Tournament {
     'players': players.map((p) => p.toJson()).toList(),
     'rounds': rounds.map((r) => r.toJson()).toList(),
     'createdAt': createdAt.toIso8601String(),
+    'type': type.name,
     'settings': settings.toJson(),
   };
 
@@ -117,6 +130,9 @@ class Tournament {
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'])
           : null,
+      type: json['type'] != null
+          ? TournamentType.values.firstWhere((t) => t.name == json['type'])
+          : .swiss,
       settings: json['settings'] != null
           ? TournamentSettings.fromJson(json['settings'])
           : TournamentSettings(),
