@@ -15,6 +15,15 @@ This project is a Flutter application written in Dart.
   libraries. Therefore, run `flutter build apk` once before generating bindings
   for the first time, or after a `flutter clean`.
 
+### Icons
+
+- Visit [fluttericon.com]() and use the checked-in `resources/fluttericon-config.json`
+  file (drag&drop).
+- The site allows for selecting new icons (predefined) or adding custom icons (drag&drop
+  local svg file).
+- Download the generated archive and update `assets/fonts/ChessIcons.ttf` and
+  `lib/components/chess_icons.dart`.
+
 ### Test
 
 - Run `flutter test --coverage integration_tests` to run the tests.`

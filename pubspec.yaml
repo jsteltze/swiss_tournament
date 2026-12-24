@@ -104,6 +104,6 @@ flutter:
     - family: RobotoMono
       fonts:
         - asset: assets/fonts/RobotoMono-Regular.ttf
-    - family: JsFlutterCustomIcons
+    - family: ChessIcons
       fonts:
-        - asset: assets/fonts/JsFlutterCustomIcons.ttf
+        - asset: assets/fonts/ChessIcons.ttf

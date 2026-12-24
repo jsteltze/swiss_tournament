@@ -2,6 +2,7 @@ import 'package:js_flutter/components/badge.dart';
 import 'package:js_flutter/components/card.dart';
 import 'package:js_flutter/utils/datetimex.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:swiss_tournament/components/chess_icons.dart';
 import 'package:swiss_tournament/data/tournament.dart';
 import 'package:swiss_tournament/dialogs/tournament_popup_menu.dart';
 
@@ -110,7 +111,7 @@ class TournamentCard extends StatelessWidget {
           ],
         ),
         leading: Icon(
-          Icons.emoji_events,
+          ChessIcons.swiss,
           color: Theme.of(context).colorScheme.secondary,
           applyTextScaling: true,
         ),
