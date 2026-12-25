@@ -135,11 +135,16 @@ class _EncountersViewState extends State<EncountersView>
         ),
         ...encounters
             //.where((e) => _filterOpen ? e.result == "" : true)
+            .asMap()
+            .entries
             .map(
-              (encounter) => SingleEncounterView(
-                key: ValueKey('${encounter.playerIdW}-${encounter.playerIdB}'),
+              (entry) => SingleEncounterView(
+                key: ValueKey(
+                  '${entry.value.playerIdW}-${entry.value.playerIdB}',
+                ),
                 roundIndex: widget.roundIndex,
-                encounter: encounter,
+                encounterIndex: entry.key,
+                encounter: entry.value,
                 tournament: widget.tournament,
                 updateParent: _update,
               ),

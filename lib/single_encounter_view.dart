@@ -15,6 +15,7 @@ import 'data/player_ratings.dart';
 
 class SingleEncounterView extends StatelessWidget {
   final int roundIndex;
+  final int encounterIndex;
   final Encounter encounter;
   final Tournament tournament;
   final VoidCallback updateParent;
@@ -22,6 +23,7 @@ class SingleEncounterView extends StatelessWidget {
   const SingleEncounterView({
     super.key,
     required this.roundIndex,
+    required this.encounterIndex,
     required this.encounter,
     required this.tournament,
     required this.updateParent,
@@ -29,7 +31,6 @@ class SingleEncounterView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final index = tournament.rounds[roundIndex].encounters.indexOf(encounter);
     final playerW = encounter.playerIdW < 0
         ? Player.bye
         : tournament.players[encounter.playerIdW];
@@ -66,7 +67,7 @@ class SingleEncounterView extends StatelessWidget {
               width: .infinity,
               alignment: .center,
               child: Text(
-                '#${index + 1}',
+                '#${encounterIndex + 1}',
                 style: Theme.of(context).textTheme.titleSmall!.copyWith(
                   color: Theme.of(context).colorScheme.primary.withAlpha(160),
                 ),
