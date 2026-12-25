@@ -140,7 +140,10 @@ class _RoundsViewState extends State<RoundsView> {
                     //tileColor: Theme.of(context).colorScheme.secondaryContainer,
                   );
                 },
-                body: item.expandedValue,
+                // Only construct EncountersView when the panel is actually open:
+                body: item.isExpanded
+                    ? item.expandedValue
+                    : const SizedBox.shrink(),
                 isExpanded: item.isExpanded,
               );
             }).toList(),
