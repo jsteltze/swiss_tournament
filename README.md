@@ -46,8 +46,7 @@ This project is a Flutter application written in Dart.
 - Veröffentlichen auf fdroid
 - Beispiel Tournaments.json einchecken
 - Zahlen direkt als Toggle Button
-- Alles durchspielen am AGM Turnier
-- Anzahl Siege als Tiebreak-Wertung
+- langes Laden der rounds_view abfangen
 
 #### Big Changes
 

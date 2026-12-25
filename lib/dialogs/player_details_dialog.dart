@@ -58,10 +58,14 @@ List<Widget> getPlayerContents(
                 ),
               ),
               Expanded(
-                child: Text(
-                  '(Win/Draw/Lose)',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.tertiary,
+                child: FittedBox(
+                  alignment: .centerStart,
+                  fit: .scaleDown,
+                  child: Text(
+                    '(Win/Draw/Lose)',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.tertiary,
+                    ),
                   ),
                 ),
               ),
@@ -243,8 +247,6 @@ List<Widget> getPlayerContents(
                 : tournament.players[opponentId].name;
             if (opponentId >= 0) {
               opponentRating = tournament.players[opponentId].rating;
-              opponentName +=
-                  ' (${opponentRating == 0 ? 'N/A' : opponentRating.toString()})';
             }
             opponentScore = PlayerRatings.getPoints(
               tournament.rounds,
@@ -274,23 +276,32 @@ List<Widget> getPlayerContents(
               Container(
                 decoration: tableDeco,
                 padding: EdgeInsets.symmetric(horizontal: 5),
-                child: RichText(
-                  text: TextSpan(
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                    children: [
-                      TextSpan(text: opponentName),
-                      TextSpan(
-                        text:
-                            '\n${opponentScore == null ? '' : 'Score=$opponentScore   '}${expected == null ? '' : 'Exp=${expected.toStringAsFixed(4)}'}',
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant
-                              .withAlpha(150),
+                child: Column(
+                  mainAxisSize: .min,
+                  crossAxisAlignment: .start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            opponentName,
+                            maxLines: 1,
+                            overflow: .ellipsis,
+                          ),
                         ),
+                        Text(
+                          ' (${opponentRating == 0 ? 'N/A' : opponentRating.toString()})',
+                        ),
+                      ],
+                    ),
+                    Text(
+                      '${opponentScore == null ? '' : 'Score=$opponentScore  '}${expected == null ? '' : 'Exp=${expected.toStringAsFixed(4)}'}',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant
+                            .withAlpha(150),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
               Container(
