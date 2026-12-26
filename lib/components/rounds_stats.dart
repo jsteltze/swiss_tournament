@@ -84,16 +84,16 @@ class RoundsStats extends StatelessWidget {
               if (open < pairings) ...[
                 InfoRow(
                   "Wins: ",
-                  '$winCountWhite white (${(winCountWhite * 100 / (pairings - open)).toInt()}%), $winCountBlack black (${(winCountBlack * 100 / (pairings - open)).toInt()}%)',
+                  '$winCountWhite white (${(winCountWhite * 100 / (pairings - open)).round()}%), $winCountBlack black (${(winCountBlack * 100 / (pairings - open)).round()}%)',
                 ).build(context),
                 InfoRow(
                   "Draws: ",
-                  '$drawCount (${(drawCount * 100 / (pairings - open)).toInt()}%)',
+                  '$drawCount (${(drawCount * 100 / (pairings - open)).round()}%)',
                 ).build(context),
                 if (byeCountPairing > 0 || byeCountRequested > 0)
                   InfoRow(
                     "Byes: ",
-                    '$byeCountPairing (pairing bye) ${byeCountRequested > 0 ? '$byeCountRequested (requested)' : ''}',
+                    '$byeCountPairing (pairing bye)${byeCountRequested > 0 ? ', $byeCountRequested (requested)' : ''}',
                   ).build(context),
                 if (byeCount > byeCountPairing + byeCountRequested)
                   InfoRow(
