@@ -10,6 +10,7 @@ import 'package:js_flutter/utils/snackbar_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:swiss_tournament/data/player_ratings.dart';
 import 'package:swiss_tournament/data/tiebreak.dart';
+import 'package:swiss_tournament/dialogs/tournament_stats.dart';
 import 'package:swiss_tournament/utils/html_utils.dart';
 
 import 'data/tournament.dart';
@@ -209,7 +210,15 @@ class RankingView extends StatelessWidget {
             Row(
               mainAxisSize: .max,
               mainAxisAlignment: .end,
+              spacing: 10,
               children: [
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.show_chart),
+                  onPressed: () => showStatsDialog(context, tournament),
+                  //color: Theme.of(context).colorScheme.primary,
+                  label: Text('Stats'),
+                ),
+
                 OutlinedButton.icon(
                   icon: const Icon(Icons.settings),
                   onPressed: () => _showSettingsDialog(context, ratings),

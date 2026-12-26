@@ -1,0 +1,355 @@
+import 'dart:math';
+
+import 'package:fl_chart/fl_chart.dart';
+import 'package:js_flutter/utils/dialog_utils.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:swiss_tournament/data/tournament.dart';
+
+final animationDuration = 500;
+final animationDelay = 200;
+
+Widget topTitles(double value, TitleMeta meta) {
+  const style = TextStyle(fontSize: 10);
+  return SideTitleWidget(
+    meta: meta,
+    child: Text(value.toInt().toString(), style: style),
+  );
+}
+
+void showStatsDialog(BuildContext context, Tournament tournament) {
+  bool triggerAnimation = false;
+  int pieChartTouchIndex = -1;
+
+  openDialog(
+    context,
+    title: 'Tournament Stats',
+    titleIcon: Icons.show_chart,
+    closeButtonTitle: null,
+    child: (ctx, setDialogState, toggleMainAction) {
+      if (!triggerAnimation) {
+        Future.delayed(Duration(milliseconds: animationDelay), () {
+          setDialogState(() {
+            triggerAnimation = true;
+          });
+        });
+      }
+      final whiteColor = Theme.of(ctx).colorScheme.surfaceBright;
+      final blackColor = Theme.of(ctx).colorScheme.surfaceDim;
+      final drawColor = Color.lerp(whiteColor, blackColor, 0.5);
+
+      final maxGames = tournament.rounds
+          .map((r) => r.encounters.length)
+          .reduce(max);
+      var totalWinsWhite = 0.0;
+      var totalWinsBlack = 0.0;
+      var totalDraws = 0.0;
+      final pairingByes = tournament.rounds
+          .map((r) => r.encounters.where((e) => e.playerIdB == -1).length)
+          .reduce((a, b) => a + b);
+      final requestedByes = tournament.rounds
+          .map((r) => r.encounters.where((e) => e.playerIdB == -2).length)
+          .reduce((a, b) => a + b);
+      final missingOpponents =
+          tournament.rounds
+              .map((r) => r.encounters.where((e) => e.isBye()).length)
+              .reduce((a, b) => a + b) -
+          pairingByes;
+
+      List<BarChartGroupData> spots = tournament.rounds.asMap().entries.map((
+        entry,
+      ) {
+        final winsWhite = entry.value.encounters
+            .where((e) => e.result == '1-0')
+            .length
+            .toDouble();
+        totalWinsWhite += winsWhite;
+        final winsBlack = entry.value.encounters
+            .where((e) => e.result == '0-1')
+            .length
+            .toDouble();
+        totalWinsBlack += winsBlack;
+        final draws = entry.value.encounters
+            .where((e) => e.result == '0.5-0.5' && e.playerIdB != -2)
+            .length
+            .toDouble();
+        totalDraws += draws;
+
+        return BarChartGroupData(
+          x: entry.key + 1,
+          barRods: [
+            BarChartRodData(
+              toY: winsBlack + winsWhite + draws,
+              rodStackItems: [
+                BarChartRodStackItem(0, winsWhite, whiteColor),
+                BarChartRodStackItem(winsWhite, winsWhite + draws, drawColor),
+                BarChartRodStackItem(
+                  winsWhite + draws,
+                  winsWhite + draws + winsBlack,
+                  blackColor,
+                ),
+              ],
+              borderRadius: BorderRadius.all(Radius.circular(10)),
+              borderSide: BorderSide(color: Theme.of(ctx).colorScheme.outline),
+              width: 20,
+            ),
+          ],
+        );
+      }).toList();
+      List<BarChartGroupData> spotsZero = tournament.rounds
+          .asMap()
+          .entries
+          .map(
+            (entry) => BarChartGroupData(
+              x: entry.key + 1,
+              barRods: [
+                BarChartRodData(
+                  toY: 0,
+                  rodStackItems: [
+                    BarChartRodStackItem(
+                      0,
+                      0,
+                      Theme.of(ctx).colorScheme.surfaceBright,
+                    ),
+                    BarChartRodStackItem(
+                      0,
+                      0,
+                      Theme.of(ctx).colorScheme.surfaceBright,
+                    ),
+                    BarChartRodStackItem(
+                      0,
+                      0,
+                      Theme.of(ctx).colorScheme.surfaceDim,
+                    ),
+                  ],
+                  borderRadius: BorderRadius.all(Radius.circular(10)),
+                  width: 20,
+                ),
+              ],
+            ),
+          )
+          .toList();
+
+      final pieChartData = List.generate(6, (i) {
+        final isTouched = pieChartTouchIndex == i;
+        final fontSize = isTouched ? 25.0 : 16.0;
+        final radius = isTouched ? 60.0 : 50.0;
+        return switch (i) {
+          0 => PieChartSectionData(
+            value: totalWinsWhite,
+            title: 'White wins:\n${totalWinsWhite.toInt()}',
+            color: whiteColor,
+            radius: radius,
+            borderSide: BorderSide(color: Theme.of(ctx).colorScheme.outline),
+
+            titleStyle: TextStyle(fontSize: fontSize),
+          ),
+          1 => PieChartSectionData(
+            value: totalDraws,
+            title: 'Draws:\n${totalDraws.toInt()}',
+            color: drawColor,
+            radius: radius,
+            borderSide: BorderSide(color: Theme.of(ctx).colorScheme.outline),
+            titleStyle: TextStyle(fontSize: fontSize),
+          ),
+          2 => PieChartSectionData(
+            value: totalWinsBlack,
+            title: 'Black wins:\n${totalWinsBlack.toInt()}',
+            color: blackColor,
+            radius: radius,
+            borderSide: BorderSide(color: Theme.of(ctx).colorScheme.outline),
+            titleStyle: TextStyle(fontSize: fontSize),
+          ),
+          3 => PieChartSectionData(
+            value: pairingByes.toDouble(),
+            title: 'Pairing byes: $pairingByes',
+            color: Theme.of(ctx).colorScheme.errorContainer,
+            radius: radius,
+            borderSide: BorderSide(color: Theme.of(ctx).colorScheme.outline),
+            titleStyle: TextStyle(fontSize: fontSize),
+          ),
+          4 => PieChartSectionData(
+            value: requestedByes.toDouble(),
+            title: 'Requested byes: $requestedByes',
+            color: Theme.of(ctx).colorScheme.errorContainer,
+            radius: radius,
+            borderSide: BorderSide(color: Theme.of(ctx).colorScheme.outline),
+            titleStyle: TextStyle(fontSize: fontSize),
+          ),
+          5 => PieChartSectionData(
+            value: missingOpponents.toDouble(),
+            title: 'Missing opponents: $missingOpponents',
+            color: Theme.of(ctx).colorScheme.errorContainer,
+            radius: radius,
+            borderSide: BorderSide(color: Theme.of(ctx).colorScheme.outline),
+            titleStyle: TextStyle(fontSize: fontSize),
+          ),
+          _ => throw StateError('Invalid'),
+        };
+      });
+
+      final yAxisLabelWidth = 20.0;
+      final dialogWidth = MediaQuery.sizeOf(ctx).width;
+
+      return Column(
+        children: [
+          Text('Rounds Results:', style: Theme.of(ctx).textTheme.titleMedium),
+          SizedBox(
+            height: 30.0 * tournament.rounds.length,
+            width: dialogWidth - yAxisLabelWidth - 80,
+            child: BarChart(
+              BarChartData(
+                rotationQuarterTurns: 1,
+                alignment: BarChartAlignment.center,
+                barTouchData: BarTouchData(
+                  handleBuiltInTouches: true,
+                  touchTooltipData: BarTouchTooltipData(
+                    //tooltipHorizontalOffset: 50,
+                    fitInsideVertically: true,
+                    getTooltipColor: (touchedSpot) =>
+                        Theme.of(ctx).colorScheme.surfaceTint.withAlpha(200),
+                    tooltipHorizontalAlignment: .center,
+                    maxContentWidth: 200,
+                    getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                      int winsWhite = rod.rodStackItems[0].toY.toInt();
+                      int draws = rod.rodStackItems[1].toY.toInt() - winsWhite;
+                      int winsBlack =
+                          rod.rodStackItems[2].toY.toInt() - winsWhite - draws;
+                      return BarTooltipItem(
+                        textAlign: .left,
+                        'Round ${group.x}',
+                        Theme.of(ctx).textTheme.titleLarge!.copyWith(
+                          color: Theme.of(ctx).colorScheme.onInverseSurface,
+                        ),
+                        children: [
+                          TextSpan(
+                            text:
+                                '\n$winsWhite white wins (${(winsWhite * 100 / rod.toY).round()}%)',
+                            style: Theme.of(ctx).textTheme.titleMedium!
+                                .copyWith(
+                                  color: Theme.of(ctx)
+                                      .colorScheme
+                                      .onInverseSurface,
+                                ),
+                          ),
+                          TextSpan(
+                            text:
+                                '\n$draws draws (${(draws * 100 / rod.toY).round()}%)',
+                            style: Theme.of(ctx).textTheme.titleMedium!
+                                .copyWith(
+                                  color: Theme.of(ctx)
+                                      .colorScheme
+                                      .onInverseSurface,
+                                ),
+                          ),
+                          TextSpan(
+                            text:
+                                '\n$winsBlack black wins (${(winsBlack * 100 / rod.toY).round()}%)',
+                            style: Theme.of(ctx).textTheme.titleMedium!
+                                .copyWith(
+                                  color: Theme.of(ctx)
+                                      .colorScheme
+                                      .onInverseSurface,
+                                ),
+                          ),
+                          if (winsWhite + winsBlack + draws < maxGames)
+                            TextSpan(
+                              text:
+                                  '\n${maxGames - winsWhite - draws - winsBlack} unplayed games',
+                              style: Theme.of(ctx).textTheme.titleMedium!
+                                  .copyWith(
+                                    color: Theme.of(ctx)
+                                        .colorScheme
+                                        .onInverseSurface,
+                                  ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+                titlesData: FlTitlesData(
+                  show: true,
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      getTitlesWidget: (value, meta) => SideTitleWidget(
+                        meta: meta,
+                        child: Text(
+                          value.toInt().toString(),
+                          style: Theme.of(ctx).textTheme.titleMedium!.copyWith(
+                            color: Theme.of(ctx).colorScheme.tertiary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  leftTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      interval: maxGames.toDouble(),
+                      showTitles: true,
+                      getTitlesWidget: topTitles,
+                    ),
+                  ),
+                  topTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  rightTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                ),
+                extraLinesData: ExtraLinesData(
+                  horizontalLines: [
+                    HorizontalLine(
+                      y: maxGames / 2.0,
+                      color: Theme.of(ctx).colorScheme.secondary,
+                      dashArray: const [4, 4],
+                      strokeWidth: 0.5,
+                    ),
+                  ],
+                ),
+                minY: 0,
+                maxY: maxGames.toDouble(),
+                borderData: FlBorderData(show: false),
+                barGroups: triggerAnimation ? spots : spotsZero,
+              ),
+              curve: Curves.easeIn,
+              duration: Duration(milliseconds: animationDuration),
+            ),
+          ),
+          SizedBox(height: 30),
+          Text('Total Results:', style: Theme.of(ctx).textTheme.titleMedium),
+          SizedBox(
+            height: 200,
+            width: 200,
+            child: PieChart(
+              PieChartData(
+                borderData: FlBorderData(show: false),
+                pieTouchData: PieTouchData(
+                  enabled: true,
+                  longPressDuration: Duration(milliseconds: 0),
+                  touchCallback: (FlTouchEvent event, pieTouchResponse) {
+                    setDialogState(() {
+                      if (!event.isInterestedForInteractions ||
+                          pieTouchResponse == null ||
+                          pieTouchResponse.touchedSection == null) {
+                        pieChartTouchIndex = -1;
+                        return;
+                      }
+                      pieChartTouchIndex =
+                          pieTouchResponse.touchedSection!.touchedSectionIndex;
+                    });
+                  },
+                ),
+                sectionsSpace: 0,
+                centerSpaceRadius: 40,
+                sections: pieChartData,
+              ),
+              curve: Curves.easeIn,
+              duration: Duration(milliseconds: animationDuration),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
