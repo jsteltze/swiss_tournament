@@ -108,10 +108,9 @@ final p2dpValues = const {
 int calcPerformance(List<Round> rounds, List<Player> players, int playerId) {
   List<int> opponentsWithRatings = [];
   var ratedScore = 0.0;
-  var ratedGames = 0;
   for (int r = 0; r < rounds.length; r++) {
     final encounter = rounds[r].findByPlayer(playerId);
-    if (encounter != null) {
+    if (encounter != null && encounter.result.isNotEmpty) {
       int opponentId = encounter.playerIdW == playerId
           ? encounter.playerIdB
           : encounter.playerIdW;
@@ -124,16 +123,15 @@ int calcPerformance(List<Round> rounds, List<Player> players, int playerId) {
       } else if (encounter.result == "0.5-0.5") {
         ratedScore += 0.5;
       }
-      if (encounter.result.isNotEmpty) ratedGames++;
     }
   }
 
-  if (opponentsWithRatings.isEmpty || ratedGames == 0) return 0;
+  if (opponentsWithRatings.isEmpty) return 0;
 
   int avgRating =
       opponentsWithRatings.reduce((a, b) => a + b) ~/
       opponentsWithRatings.length;
-  double p = ratedScore / ratedGames;
+  double p = ratedScore / opponentsWithRatings.length;
   String pString = p.toStringAsFixed(2);
   int dp = p2dpValues[pString]!;
   return avgRating + dp;
