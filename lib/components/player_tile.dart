@@ -1,4 +1,5 @@
 import 'package:js_flutter/components/badge.dart';
+import 'package:js_flutter/components/widget_with_text.dart';
 import 'package:material_ui/material_ui.dart' hide Title;
 
 import '../data/fide_titles.dart';
@@ -67,7 +68,7 @@ class PlayerTile extends StatelessWidget {
     );
   }
 
-  static Text getTitledPlayerName(
+  static Widget getTitledPlayerName(
     BuildContext ctx,
     String name, {
     TextStyle? style,
@@ -76,39 +77,19 @@ class PlayerTile extends StatelessWidget {
     Title? playerTitle = Title.getByName(name);
     if (playerTitle != null) {
       name = name.substring(playerTitle.shortName.length + 1);
-    }
-
-    return Text.rich(
-      style: style,
-      TextSpan(
+      return WidgetWithText(
+        name,
+        widget: MyBadge(
+          variant: .secondary,
+          playerTitle.shortName,
+          equalHeight: false,
+        ),
         style: style,
-        children: [
-          if (playerTitle != null)
-            WidgetSpan(
-              alignment: PlaceholderAlignment.middle,
-              child: Padding(
-                padding: .only(right: 5.0),
-                child: MediaQuery(
-                  // This MediaQuery prevents the badge from being
-                  // over-scaled when flutter scales sizes for
-                  // bigger device font sizes.
-                  data: MediaQuery.of(ctx)
-                      .copyWith(textScaler: TextScaler.noScaling),
-                  child: MyBadge(
-                    variant: .secondary,
-                    playerTitle.shortName,
-                    equalHeight: false,
-                  ),
-                ),
-              ),
-            ),
-          TextSpan(text: name, style: style),
-        ],
-      ),
-      textAlign: align,
-      maxLines: 3,
-      overflow: .ellipsis,
-    );
+        align: align,
+      );
+    } else {
+      return Text(name, style: style, textAlign: align);
+    }
   }
 }
 
