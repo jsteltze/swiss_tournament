@@ -214,7 +214,8 @@ class RankingView extends StatelessWidget {
               children: [
                 OutlinedButton.icon(
                   icon: const Icon(Icons.show_chart),
-                  onPressed: () => showStatsDialog(context, tournament),
+                  onPressed: () =>
+                      showStatsDialog(context, tournament, ratings),
                   //color: Theme.of(context).colorScheme.primary,
                   label: Text('Stats'),
                 ),

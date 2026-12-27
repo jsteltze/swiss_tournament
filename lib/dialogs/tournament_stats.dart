@@ -1,12 +1,35 @@
 import 'dart:math';
 
 import 'package:fl_chart/fl_chart.dart';
+import 'package:js_flutter/components/badge.dart';
 import 'package:js_flutter/utils/dialog_utils.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:swiss_tournament/components/chat_bubble.dart';
+import 'package:swiss_tournament/data/encounter.dart';
+import 'package:swiss_tournament/data/player.dart';
+import 'package:swiss_tournament/data/player_ratings.dart';
 import 'package:swiss_tournament/data/tournament.dart';
 
 final animationDuration = 500;
 final animationDelay = 200;
+
+Widget getLegendItem(String label, Color color, BuildContext ctx) => Row(
+  spacing: 5,
+  mainAxisSize: .min,
+  children: [
+    Container(
+      width: MediaQuery.of(ctx).textScaler.scale(12),
+      height: MediaQuery.of(ctx).textScaler.scale(12),
+      decoration: BoxDecoration(
+        shape: BoxShape.rectangle,
+        borderRadius: .circular(3),
+        border: .all(color: Theme.of(ctx).colorScheme.outline),
+        color: color,
+      ),
+    ),
+    Text(label),
+  ],
+);
 
 Widget topTitles(double value, TitleMeta meta) {
   const style = TextStyle(fontSize: 10);
@@ -16,7 +39,11 @@ Widget topTitles(double value, TitleMeta meta) {
   );
 }
 
-void showStatsDialog(BuildContext context, Tournament tournament) {
+void showStatsDialog(
+  BuildContext context,
+  Tournament tournament,
+  List<PlayerRatings> ratings,
+) {
   bool triggerAnimation = false;
   int pieChartTouchIndex = -1;
 
@@ -36,6 +63,9 @@ void showStatsDialog(BuildContext context, Tournament tournament) {
       final whiteColor = Theme.of(ctx).colorScheme.surfaceBright;
       final blackColor = Theme.of(ctx).colorScheme.surfaceDim;
       final drawColor = Color.lerp(whiteColor, blackColor, 0.5);
+      final missingOppColor = Theme.of(ctx).colorScheme.errorContainer;
+      final byePairingColor = Theme.of(ctx).colorScheme.primaryContainer;
+      final byeRequestedColor = Theme.of(ctx).colorScheme.secondary;
 
       final maxGames = tournament.rounds
           .map((r) => r.encounters.length)
@@ -54,6 +84,15 @@ void showStatsDialog(BuildContext context, Tournament tournament) {
               .map((r) => r.encounters.where((e) => e.isBye()).length)
               .reduce((a, b) => a + b) -
           pairingByes;
+      final List<Player> playerInvincibles = ratings
+          .where((r) => r.losses == 0)
+          .map((r) => r.player)
+          .toList();
+      final playerIdWinner = ratings[0].playerId;
+      final List<Encounter> encountersBeatFirst = tournament.rounds
+          .expand((r) => r.encounters)
+          .where((e) => e.getResult(playerIdWinner) == '0')
+          .toList();
 
       List<BarChartGroupData> spots = tournament.rounds.asMap().entries.map((
         entry,
@@ -131,7 +170,6 @@ void showStatsDialog(BuildContext context, Tournament tournament) {
 
       final pieChartData = List.generate(6, (i) {
         final isTouched = pieChartTouchIndex == i;
-        final fontSize = isTouched ? 25.0 : 16.0;
         final radius = isTouched ? 60.0 : 50.0;
         return switch (i) {
           0 => PieChartSectionData(
@@ -140,8 +178,6 @@ void showStatsDialog(BuildContext context, Tournament tournament) {
             color: whiteColor,
             radius: radius,
             borderSide: BorderSide(color: Theme.of(ctx).colorScheme.outline),
-
-            titleStyle: TextStyle(fontSize: fontSize),
           ),
           1 => PieChartSectionData(
             value: totalDraws,
@@ -149,7 +185,6 @@ void showStatsDialog(BuildContext context, Tournament tournament) {
             color: drawColor,
             radius: radius,
             borderSide: BorderSide(color: Theme.of(ctx).colorScheme.outline),
-            titleStyle: TextStyle(fontSize: fontSize),
           ),
           2 => PieChartSectionData(
             value: totalWinsBlack,
@@ -157,35 +192,42 @@ void showStatsDialog(BuildContext context, Tournament tournament) {
             color: blackColor,
             radius: radius,
             borderSide: BorderSide(color: Theme.of(ctx).colorScheme.outline),
-            titleStyle: TextStyle(fontSize: fontSize),
           ),
           3 => PieChartSectionData(
             value: pairingByes.toDouble(),
-            title: 'Pairing byes: $pairingByes',
-            color: Theme.of(ctx).colorScheme.errorContainer,
+            showTitle: false,
+            color: byePairingColor,
             radius: radius,
             borderSide: BorderSide(color: Theme.of(ctx).colorScheme.outline),
-            titleStyle: TextStyle(fontSize: fontSize),
           ),
           4 => PieChartSectionData(
             value: requestedByes.toDouble(),
-            title: 'Requested byes: $requestedByes',
-            color: Theme.of(ctx).colorScheme.errorContainer,
+            showTitle: false,
+            color: byeRequestedColor,
             radius: radius,
             borderSide: BorderSide(color: Theme.of(ctx).colorScheme.outline),
-            titleStyle: TextStyle(fontSize: fontSize),
           ),
           5 => PieChartSectionData(
             value: missingOpponents.toDouble(),
-            title: 'Missing opponents: $missingOpponents',
-            color: Theme.of(ctx).colorScheme.errorContainer,
+            showTitle: false,
+            color: missingOppColor,
             radius: radius,
             borderSide: BorderSide(color: Theme.of(ctx).colorScheme.outline),
-            titleStyle: TextStyle(fontSize: fontSize),
           ),
           _ => throw StateError('Invalid'),
         };
       });
+
+      final pieChartDataZeros = List.generate(
+        6,
+        (i) => PieChartSectionData(
+          value: 1,
+          color: whiteColor,
+          showTitle: false,
+          radius: 50,
+          borderSide: BorderSide(color: Theme.of(ctx).colorScheme.outline),
+        ),
+      );
 
       final yAxisLabelWidth = 20.0;
       final dialogWidth = MediaQuery.sizeOf(ctx).width;
@@ -318,34 +360,90 @@ void showStatsDialog(BuildContext context, Tournament tournament) {
           ),
           SizedBox(height: 30),
           Text('Total Results:', style: Theme.of(ctx).textTheme.titleMedium),
-          SizedBox(
-            height: 200,
-            width: 200,
-            child: PieChart(
-              PieChartData(
-                borderData: FlBorderData(show: false),
-                pieTouchData: PieTouchData(
-                  enabled: true,
-                  longPressDuration: Duration(milliseconds: 0),
-                  touchCallback: (FlTouchEvent event, pieTouchResponse) {
-                    setDialogState(() {
-                      if (!event.isInterestedForInteractions ||
-                          pieTouchResponse == null ||
-                          pieTouchResponse.touchedSection == null) {
-                        pieChartTouchIndex = -1;
-                        return;
-                      }
-                      pieChartTouchIndex =
-                          pieTouchResponse.touchedSection!.touchedSectionIndex;
-                    });
-                  },
+          Wrap(
+            children: [
+              SizedBox(
+                height: 200,
+                width: 200,
+                child: PieChart(
+                  PieChartData(
+                    borderData: FlBorderData(show: false),
+                    pieTouchData: PieTouchData(
+                      enabled: true,
+                      longPressDuration: Duration(milliseconds: 0),
+                      touchCallback: (FlTouchEvent event, pieTouchResponse) {
+                        setDialogState(() {
+                          if (!event.isInterestedForInteractions ||
+                              pieTouchResponse == null ||
+                              pieTouchResponse.touchedSection == null) {
+                            pieChartTouchIndex = -1;
+                            return;
+                          }
+                          pieChartTouchIndex = pieTouchResponse
+                              .touchedSection!
+                              .touchedSectionIndex;
+                        });
+                      },
+                    ),
+                    sectionsSpace: 0,
+                    centerSpaceRadius: 40,
+                    sections: triggerAnimation
+                        ? pieChartData
+                        : pieChartDataZeros,
+                  ),
+                  curve: Curves.easeIn,
+                  duration: Duration(milliseconds: animationDuration),
                 ),
-                sectionsSpace: 0,
-                centerSpaceRadius: 40,
-                sections: pieChartData,
               ),
-              curve: Curves.easeIn,
-              duration: Duration(milliseconds: animationDuration),
+              Column(
+                mainAxisSize: .min,
+                crossAxisAlignment: .start,
+                children: [
+                  if (missingOpponents > 0)
+                    getLegendItem(
+                      'Missing Opponents: $missingOpponents',
+                      missingOppColor,
+                      ctx,
+                    ),
+                  if (pairingByes > 0)
+                    getLegendItem(
+                      'Pairing byes: $pairingByes',
+                      byePairingColor,
+                      ctx,
+                    ),
+                  if (requestedByes > 0)
+                    getLegendItem(
+                      'Requested byes: $requestedByes',
+                      byeRequestedColor,
+                      ctx,
+                    ),
+                ],
+              ),
+            ],
+          ),
+          SizedBox(height: 30),
+          Text('Highlights:', style: Theme.of(ctx).textTheme.titleMedium),
+          ChatBubble(
+            isMe: false,
+            child: Row(
+              children: [
+                Image.asset('assets/hero.png', width: 80, height: 80),
+                Column(
+                  children: [
+                    Text(
+                      'The Invincible${playerInvincibles.length > 1 ? 's' : ''}',
+                      style: Theme.of(ctx).textTheme.titleMedium!
+                          .copyWith(color: Theme.of(ctx).colorScheme.primary),
+                    ),
+                    ...playerInvincibles.map(
+                      (p) => MyBadge(icon: Icon(Icons.person), p.name),
+                    ),
+                    Text(
+                      '${playerInvincibles.length > 1 ? 'These players' : 'This player'} did not lose a single game.',
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ],
