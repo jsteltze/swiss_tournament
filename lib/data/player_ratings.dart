@@ -28,47 +28,30 @@ class PlayerRatings {
 
   void calculateRatings(Tournament t) {
     points = getPoints(t.rounds, playerId);
-    switch (t.settings.tb1) {
-      case .buchholz09:
-      case .buchholz24:
-      case .buchholz26:
-        tiebreak1 = _getBuchholz(t.rounds, t.settings.tb1);
-        break;
-      case .soberg09:
-      case .soberg24:
-      case .soberg26:
-        tiebreak1 = _getSoBerg(t.rounds, t.settings.tb1);
-        break;
-      case .direct:
-      case .no:
-        tiebreak1 = 0.0;
-        break;
-      case .wins:
-        tiebreak1 = _getWins(t.rounds).toDouble();
-        break;
-    }
-    switch (t.settings.tb2) {
-      case .buchholz09:
-      case .buchholz24:
-      case .buchholz26:
-        tiebreak2 = _getBuchholz(t.rounds, t.settings.tb2);
-        break;
-      case .soberg09:
-      case .soberg24:
-      case .soberg26:
-        tiebreak2 = _getSoBerg(t.rounds, t.settings.tb2);
-        break;
-      case .direct:
-      case .no:
-        tiebreak2 = 0.0;
-        break;
-      case .wins:
-        tiebreak2 = _getWins(t.rounds).toDouble();
-        break;
-    }
     wins = _getWins(t.rounds);
     losses = _getLosses(t.rounds);
     draws = _getDraws(t.rounds);
+    tiebreak1 = switch (t.settings.tb1) {
+      .buchholz09 ||
+      .buchholz24 ||
+      .buchholz26 => _getBuchholz(t.rounds, t.settings.tb1),
+      .soberg09 ||
+      .soberg24 ||
+      .soberg26 => _getSoBerg(t.rounds, t.settings.tb1),
+      .wins => wins!.toDouble(),
+      _ => 0.0,
+    };
+    tiebreak2 = switch (t.settings.tb2) {
+      .buchholz09 ||
+      .buchholz24 ||
+      .buchholz26 => _getBuchholz(t.rounds, t.settings.tb2),
+      .soberg09 ||
+      .soberg24 ||
+      .soberg26 => _getSoBerg(t.rounds, t.settings.tb2),
+      .wins => wins!.toDouble(),
+      _ => 0.0,
+    };
+
     //performance = _getPerformance2(t.rounds, t.players);
     performance = calcPerformance(t.rounds, t.players, playerId);
   }
