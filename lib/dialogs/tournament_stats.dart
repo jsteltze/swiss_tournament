@@ -2,9 +2,10 @@ import 'dart:math';
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:js_flutter/components/badge.dart';
+import 'package:js_flutter/components/chat_bubble.dart';
+import 'package:js_flutter/components/widget_with_text.dart';
 import 'package:js_flutter/utils/dialog_utils.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:swiss_tournament/components/chat_bubble.dart';
 import 'package:swiss_tournament/data/encounter.dart';
 import 'package:swiss_tournament/data/player.dart';
 import 'package:swiss_tournament/data/player_ratings.dart';
@@ -12,6 +13,45 @@ import 'package:swiss_tournament/data/tournament.dart';
 
 final animationDuration = 500;
 final animationDelay = 200;
+
+Widget getHighlightBubble(
+  bool left,
+  Widget content,
+  String title,
+  String subtitle,
+  String imagePath,
+  BuildContext ctx,
+) => ChatBubble(
+  isMe: left,
+  child: Column(
+    spacing: 5,
+    children: [
+      Row(
+        spacing: 10,
+        textDirection: left ? .ltr : .rtl,
+        children: [
+          Image.asset(imagePath, width: 60, height: 60),
+          Expanded(
+            child: Column(
+              spacing: 2,
+              crossAxisAlignment: left ? .start : .end,
+              children: [
+                Text(
+                  title,
+                  style: Theme.of(ctx).textTheme.titleMedium!
+                      .copyWith(color: Theme.of(ctx).colorScheme.primary),
+                ),
+                Divider(height: 0.5),
+                Text(subtitle, textAlign: left ? .start : .end),
+              ],
+            ),
+          ),
+        ],
+      ),
+      content,
+    ],
+  ),
+);
 
 Widget getLegendItem(String label, Color color, BuildContext ctx) => Row(
   spacing: 5,
@@ -84,6 +124,7 @@ void showStatsDialog(
               .map((r) => r.encounters.where((e) => e.isBye()).length)
               .reduce((a, b) => a + b) -
           pairingByes;
+
       final List<Player> playerInvincibles = ratings
           .where((r) => r.losses == 0)
           .map((r) => r.player)
@@ -93,6 +134,39 @@ void showStatsDialog(
           .expand((r) => r.encounters)
           .where((e) => e.getResult(playerIdWinner) == '0')
           .toList();
+      final List<Player> upsetPlayers = [];
+      final List<int> upsetRounds = [];
+      final List<Player> upsetOpponents = [];
+      for (int playerId = 0; playerId < tournament.players.length; playerId++) {
+        if (tournament.players[playerId].rating > 0) {
+          for (int r = 0; r < tournament.rounds.length; r++) {
+            final encounter = tournament.rounds[r].findByPlayer(playerId);
+            if (encounter != null && encounter.result.isNotEmpty) {
+              int opponentId = encounter.playerIdW == playerId
+                  ? encounter.playerIdB
+                  : encounter.playerIdW;
+              if (opponentId < 0 ||
+                  tournament.players[opponentId].rating == 0) {
+                continue;
+              }
+              int ratingDiff =
+                  tournament.players[opponentId].rating -
+                  tournament.players[playerId].rating;
+              if (encounter.getResult(playerId) == "1" && ratingDiff > 200) {
+                upsetPlayers.add(tournament.players[playerId]);
+                upsetOpponents.add(tournament.players[opponentId]);
+                upsetRounds.add(r + 1);
+              }
+            }
+          }
+        }
+      }
+
+      final numberHighlights =
+          (playerInvincibles.isEmpty ? 0 : 1) +
+          (encountersBeatFirst.isEmpty ? 0 : 1) +
+          (upsetPlayers.isEmpty ? 0 : 1);
+      var highlightIndex = 0;
 
       List<BarChartGroupData> spots = tournament.rounds.asMap().entries.map((
         entry,
@@ -233,6 +307,7 @@ void showStatsDialog(
       final dialogWidth = MediaQuery.sizeOf(ctx).width;
 
       return Column(
+        spacing: 5,
         children: [
           Text('Rounds Results:', style: Theme.of(ctx).textTheme.titleMedium),
           SizedBox(
@@ -421,33 +496,83 @@ void showStatsDialog(
               ),
             ],
           ),
-          SizedBox(height: 30),
-          Text('Highlights:', style: Theme.of(ctx).textTheme.titleMedium),
-          ChatBubble(
-            isMe: false,
-            child: Row(
-              children: [
-                Image.asset('assets/hero.png', width: 80, height: 80),
-                Column(
-                  children: [
-                    Text(
-                      'The Invincible${playerInvincibles.length > 1 ? 's' : ''}',
-                      style: Theme.of(ctx).textTheme.titleMedium!
-                          .copyWith(color: Theme.of(ctx).colorScheme.primary),
-                    ),
-                    ...playerInvincibles.map(
-                      (p) => MyBadge(icon: Icon(Icons.person), p.name),
-                    ),
-                    Text(
-                      '${playerInvincibles.length > 1 ? 'These players' : 'This player'} did not lose a single game.',
-                    ),
-                  ],
+          if (numberHighlights > 0) ...[
+            SizedBox(height: 30),
+            Text('Highlights:', style: Theme.of(ctx).textTheme.titleMedium),
+            if (playerInvincibles.isNotEmpty)
+              getHighlightBubble(
+                highlightIndex++ % 2 == 0,
+                Wrap(
+                  spacing: 5,
+                  runSpacing: 2,
+                  children: playerInvincibles
+                      .map((p) => PlayerBadge(p))
+                      .toList(),
                 ),
-              ],
-            ),
-          ),
+                'The Invincible${playerInvincibles.length > 1 ? 's' : ''}',
+                '${playerInvincibles.length > 1 ? 'These players' : 'This player'} did not lose a single game:',
+                'assets/hero.png',
+                ctx,
+              ),
+            if (encountersBeatFirst.isNotEmpty)
+              getHighlightBubble(
+                highlightIndex++ % 2 == 0,
+                Wrap(
+                  children: encountersBeatFirst
+                      .map(
+                        (e) => e.playerIdW == playerIdWinner
+                            ? e.playerIdB
+                            : e.playerIdW,
+                      )
+                      .map((id) => tournament.players[id])
+                      .map((p) => PlayerBadge(p))
+                      .toList(),
+                ),
+                'The Champion Beater${playerInvincibles.length > 1 ? 's' : ''}',
+                '${playerInvincibles.length > 1 ? 'These players' : 'This player'} managed to beat the tournament winner:',
+                'assets/victory.png',
+                ctx,
+              ),
+            if (upsetPlayers.isNotEmpty)
+              getHighlightBubble(
+                highlightIndex++ % 2 == 0,
+                Column(
+                  children: upsetPlayers
+                      .asMap()
+                      .entries
+                      .map(
+                        (entry) => WidgetWithText(
+                          widget: PlayerBadge(entry.value),
+                          'beat his/her by ${upsetOpponents[entry.key].rating - upsetPlayers[entry.key].rating} higher rated opponent ${upsetOpponents[entry.key].name} in round ${upsetRounds[entry.key]}.',
+                        ),
+                      )
+                      .toList(),
+                ),
+                'Upsets',
+                '${playerInvincibles.length > 1 ? 'These players' : 'This player'} played a remarkable game:',
+                'assets/david.png',
+                ctx,
+              ),
+          ],
         ],
       );
     },
+  );
+}
+
+class PlayerBadge extends StatelessWidget {
+  final Player player;
+
+  const PlayerBadge(this.player, {super.key});
+
+  @override
+  Widget build(BuildContext context) => MyBadge(
+    icon: Icon(
+      Icons.person,
+      size: 16,
+      color: Theme.of(context).colorScheme.secondary,
+      applyTextScaling: true,
+    ),
+    player.name,
   );
 }
