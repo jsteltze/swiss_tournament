@@ -48,6 +48,8 @@ This project is a Flutter application written in Dart.
 - Zahlen direkt als Toggle Button
 - langes Laden der rounds_view abfangen
 - Turnier Highlights -> undefeated, upsets und Verteilungsdiagramm
+- Players titled filters
+- kleines Fragezeichen
 
 #### Big Changes
 

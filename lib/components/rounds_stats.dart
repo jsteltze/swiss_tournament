@@ -1,4 +1,3 @@
-import 'package:duration/duration.dart';
 import 'package:js_flutter/components/info_table_row.dart';
 import 'package:js_flutter/utils/datetimex.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,7 +19,6 @@ class RoundsStats extends StatelessWidget {
     final encounters = round.encounters;
     final pairings = encounters.length;
     final open = encounters.where((e) => e.result == "").length;
-    final duration = round.finishedAt?.difference(round.startedAt);
     final winCountWhite = encounters.where((e) => e.result == '1-0').length;
     final winCountBlack = encounters.where((e) => e.result == '0-1').length;
     final drawCount = encounters.where((e) => e.result == '0.5-0.5').length;
@@ -75,7 +73,7 @@ class RoundsStats extends StatelessWidget {
                         ),
                         TextSpan(
                           text:
-                              " ${duration?.pretty(upperTersity: DurationTersity.day, tersity: duration.inDays > 0 ? DurationTersity.hour : DurationTersity.minute)})",
+                              " ${round.finishedAt?.prettyDuration(round.startedAt)})",
                         ),
                       ],
                     ),
