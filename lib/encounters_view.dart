@@ -186,13 +186,14 @@ class _EncountersViewState extends State<EncountersView>
                 ),
                 onPressed: null,
                 label: Text(
-                  'Round Options',
+                  'Round ${widget.roundIndex + 1} Options',
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
               ),
             ),
+            SizedBox(width: 5),
           ],
         ),
         const SizedBox(height: 10),

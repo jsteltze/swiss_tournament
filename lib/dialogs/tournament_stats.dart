@@ -548,7 +548,7 @@ void showStatsDialog(
                       )
                       .toList(),
                 ),
-                'Upsets',
+                'David vs. Goliath',
                 '${playerInvincibles.length > 1 ? 'These players' : 'This player'} played a remarkable game:',
                 'assets/david.png',
                 ctx,

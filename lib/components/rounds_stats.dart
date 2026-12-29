@@ -35,7 +35,7 @@ class RoundsStats extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            'Round ${roundIndex + 1} Stats',
+            'Round ${roundIndex + 1} Stats:',
             style: Theme.of(context).textTheme.titleSmall,
           ),
           Table(
