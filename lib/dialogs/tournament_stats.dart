@@ -38,6 +38,7 @@ Widget getHighlightBubble(
               children: [
                 Text(
                   title,
+                  textAlign: left ? .start : .end,
                   style: Theme.of(ctx).textTheme.titleMedium!
                       .copyWith(color: Theme.of(ctx).colorScheme.primary),
                 ),
@@ -92,6 +93,7 @@ void showStatsDialog(
     title: 'Tournament Stats',
     titleIcon: Icons.show_chart,
     closeButtonTitle: null,
+    wrapInScrollView: true,
     child: (ctx, setDialogState, toggleMainAction) {
       if (!triggerAnimation) {
         Future.delayed(Duration(milliseconds: animationDelay), () {
@@ -320,12 +322,10 @@ void showStatsDialog(
                 barTouchData: BarTouchData(
                   handleBuiltInTouches: true,
                   touchTooltipData: BarTouchTooltipData(
-                    //tooltipHorizontalOffset: 50,
                     fitInsideVertically: true,
                     getTooltipColor: (touchedSpot) =>
                         Theme.of(ctx).colorScheme.surfaceTint.withAlpha(200),
                     tooltipHorizontalAlignment: .center,
-                    maxContentWidth: 200,
                     getTooltipItem: (group, groupIndex, rod, rodIndex) {
                       int winsWhite = rod.rodStackItems[0].toY.toInt();
                       int draws = rod.rodStackItems[1].toY.toInt() - winsWhite;
@@ -424,6 +424,7 @@ void showStatsDialog(
                     ),
                   ],
                 ),
+                gridData: FlGridData(show: true, verticalInterval: 1.0),
                 minY: 0,
                 maxY: maxGames.toDouble(),
                 borderData: FlBorderData(show: false),
