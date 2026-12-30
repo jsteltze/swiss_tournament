@@ -557,7 +557,7 @@ void showImportConfirmationDialog(
                 title: Wrap(
                   spacing: 5,
                   children: [
-                    Text(p.name),
+                    PlayerTile.getTitledPlayerName(ctx, p.name),
                     MyBadge(
                       p.rating == 0 ? 'N/A' : p.rating.toString(),
                       variant: .tertiary,
