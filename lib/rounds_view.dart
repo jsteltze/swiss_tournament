@@ -1,5 +1,7 @@
+import 'package:js_flutter/components/info_panel.dart';
 import 'package:js_flutter/components/list_view_scroll_indicator.dart';
 import 'package:js_flutter/components/no_data_tile.dart';
+import 'package:js_flutter/components/styled_text.dart';
 import 'package:js_flutter/components/warning.dart';
 import 'package:js_flutter/icons.dart';
 import 'package:js_flutter/utils/dialog_utils.dart';
@@ -199,6 +201,12 @@ class _RoundsViewState extends State<RoundsView> {
           ...unfinished.map(
             (e) => Text(
               ' - ${widget.tournament.players[e.playerIdW].name} vs ${widget.tournament.players[e.playerIdB].name}',
+            ),
+          ),
+          const SizedBox(height: 10),
+          InfoPanel(
+            StyledText(
+              '**Postpone a game:**\nTo postpone a game, you can temporarily select draw as the result. Then the next round can be started. When the game has been played the result can be changed.',
             ),
           ),
         ],

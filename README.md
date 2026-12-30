@@ -50,6 +50,7 @@ This project is a Flutter application written in Dart.
 - Turnier Highlights -> undefeated, upsets und Verteilungsdiagramm
 - Players titled filters
 - kleines Fragezeichen
+- Winning Path in stats
 
 #### Big Changes
 
