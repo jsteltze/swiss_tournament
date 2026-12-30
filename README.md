@@ -39,20 +39,15 @@ This project is a Flutter application written in Dart.
 
 #### Small improvements/fixes
 
-- Datumsformatierung nach Locale
 - Testabdeckung checken
-- Testen: größere Schriftart vom device 
 - Screenshots im Playstore aktualisieren
 - Veröffentlichen auf fdroid
 - Beispiel Tournaments.json einchecken
 - Zahlen direkt als Toggle Button
-- langes Laden der rounds_view abfangen
-- Turnier Highlights -> undefeated, upsets und Verteilungsdiagramm
 - Players titled filters
 - kleines Fragezeichen
 - Winning Path in stats
 
 #### Big Changes
 
-- Option mit Punkte für missed rounds
 - Turniertyp Roundrobin
